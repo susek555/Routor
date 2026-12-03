@@ -48,7 +48,7 @@ fun RoundButton(
 
     Box(
         modifier = modifier
-            .size(150.dp)
+            .size(120.dp)
             .background(backgroundColor, CircleShape)
             .pointerInput(Unit) {
                 detectTapGestures(

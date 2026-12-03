@@ -42,6 +42,7 @@ class LocationRepository @Inject constructor(
         totalDistanceKilometers = 0f
         lastPoint = null
         numberOfPointsOnRoute = 0
+        updateDuration(0)
     }
 
     fun stopRecording() {
@@ -49,6 +50,7 @@ class LocationRepository @Inject constructor(
         recordingStartTime = null
         points = emptyList()
         _routeStatsFlow.value = RouteStats()
+        updateDuration(0)
     }
 
     private var totalDistanceKilometers: Float = 0f

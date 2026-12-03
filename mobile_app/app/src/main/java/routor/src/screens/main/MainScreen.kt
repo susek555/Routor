@@ -119,21 +119,23 @@ fun MainScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .weight(2f)
-                .padding(20.dp)
+                .padding(horizontal = 20.dp, vertical = 12.dp)
         ) {
             Column(
                 modifier = Modifier.fillMaxSize(),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.SpaceBetween
             ) {
-                //stats
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Column(
+                    modifier = Modifier.weight(1f, fill = false),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
                     Text(
                         text = "STATS",
                         style = TextStyle(fontWeight = FontWeight.Light, fontSize = 12.sp)
                     )
 
-                    Spacer(modifier = Modifier.height(16.dp))
+                    Spacer(modifier = Modifier.height(10.dp))
 
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -147,29 +149,35 @@ fun MainScreen(
                     if (uiState.followedRoute != null) {
                         val targetKm = uiState.followedRoute!!.distanceMeters / 1000.0
                         Spacer(modifier = Modifier.height(8.dp))
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        androidx.compose.material3.Surface(
+                            shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp),
+                            color = Color(0xFF7E57C2).copy(alpha = 0.12f)
                         ) {
-                            Text(
-                                text = "Target route: ${"%.2f".format(targetKm)} km",
-                                fontSize = 13.sp,
-                                fontWeight = FontWeight.Medium,
-                                color = Color(0xFF7E57C2)
-                            )
-                            if (!uiState.isRecording) {
-                                TextButton(
-                                    onClick = { viewModel.onEvent(MainScreenEvent.ClearFollowedRoute) },
-                                    contentPadding = PaddingValues(horizontal = 6.dp, vertical = 0.dp)
-                                ) {
-                                    Text("Clear", fontSize = 12.sp)
+                            Row(
+                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                Text(
+                                    text = "Target: ${"%.2f".format(targetKm)} km",
+                                    fontSize = 12.sp,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = Color(0xFF7E57C2)
+                                )
+                                if (!uiState.isRecording) {
+                                    TextButton(
+                                        onClick = { viewModel.onEvent(MainScreenEvent.ClearFollowedRoute) },
+                                        contentPadding = PaddingValues(horizontal = 6.dp, vertical = 0.dp)
+                                    ) {
+                                        Text("Clear", fontSize = 12.sp)
+                                    }
                                 }
                             }
                         }
                     }
 
                     if (uiState.isRecording) {
-                        Spacer(modifier = Modifier.height(10.dp))
+                        Spacer(modifier = Modifier.height(6.dp))
                         Text(
                             text = "Points: ${uiState.routeStats.numberOfPointsOnRoute}",
                             fontSize = 12.sp,
@@ -178,9 +186,8 @@ fun MainScreen(
                     }
                 }
 
-                //buttons
                 Box(
-                    modifier = Modifier.padding(bottom = 50.dp),
+                    modifier = Modifier.padding(top = 8.dp, bottom = 16.dp),
                     contentAlignment = Alignment.Center
                 ) {
                     if (uiState.isRecording) {

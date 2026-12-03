@@ -9,9 +9,6 @@ data class PostGenerateRouteTaskPayload(
     @SerialName("fcm_token")
     val fcmToken: String,
 
-    @SerialName("user_id")
-    val userId: String,
-
     val center: GeoPoint,
 
     @SerialName("target_distance")
@@ -19,12 +16,10 @@ data class PostGenerateRouteTaskPayload(
 ) {
     constructor(
         fcmToken: String,
-        userId: String,
         center: LatLng,
         targetDistance: Float
     ) : this(
         fcmToken = fcmToken,
-        userId = userId,
         center = GeoPoint(
             longitude = center.longitude,
             latitude = center.latitude

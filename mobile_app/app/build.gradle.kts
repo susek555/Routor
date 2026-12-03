@@ -83,6 +83,8 @@ dependencies {
     implementation(libs.androidx.localbroadcastmanager)
     implementation(libs.room.runtime)
     implementation(libs.room.ktx)
+    implementation(libs.tink.android)
+    implementation(libs.androidx.datastore.preferences)
     ksp(libs.room.compiler)
 
     implementation(libs.hilt)

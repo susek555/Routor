@@ -10,15 +10,13 @@ import routor.src.network.api.types.route.GetVariantsResponse
 import routor.src.network.api.types.route.PostGenerateRouteTaskPayload
 import routor.src.network.api.types.route.PostGenerateRouteTaskResponse
 import routor.src.network.api.types.route.RouteGenerationTaskStatus
-import routor.src.state.GenerationsInfoHolder
 import javax.inject.Inject
 import javax.inject.Singleton
 
 @Singleton
 class GenerationsRepository @Inject constructor(
     private val routeApi: RouteApi,
-    private val webSocketService: WebSocketService,
-    private val generationsInfoHolder: GenerationsInfoHolder
+    private val webSocketService: WebSocketService
 ) {
     //TODO prints to logs
 
@@ -35,7 +33,6 @@ class GenerationsRepository @Inject constructor(
 
         val payload = PostGenerateRouteTaskPayload(
             fcmToken = fcmToken,
-            userId = generationsInfoHolder.usedId,
             center = center,
             targetDistance = targetDistanceMeters
         )

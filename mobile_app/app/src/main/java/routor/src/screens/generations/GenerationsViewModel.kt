@@ -3,10 +3,13 @@ package routor.src.screens.generations
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import org.maplibre.android.geometry.LatLng
@@ -26,11 +29,14 @@ class GenerationsViewModel @Inject constructor(
     private val generationsRepository: GenerationsRepository,
     private val locationRepository: LocationRepository,
     private val activeRideHolder: ActiveRideHolder,
-    private val generationsInfoHolder: GenerationsInfoHolder
+    private val generationsInfoHolder: GenerationsInfoHolder,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(GenerationsScreenUiState())
     val uiState = _uiState.asStateFlow()
+
+    private val _effects = Channel<GenerationsEffect>(Channel.BUFFERED)
+    val effects = _effects.receiveAsFlow()
 
     private var generationJob: Job? = null
 
@@ -44,19 +50,31 @@ class GenerationsViewModel @Inject constructor(
         }
     }
 
-    fun onDistanceChanged(newDistanceKm: Float) {
+    fun onEvent(event: GenerationsEvent) {
+        when (event) {
+            is GenerationsEvent.DistanceChanged -> onDistanceChanged(event.distanceKm)
+            is GenerationsEvent.CenterPointChanged -> onCenterPointChanged(event.center)
+            is GenerationsEvent.StartGeneration -> startGeneration()
+            is GenerationsEvent.SelectNextVariant -> selectNextVariant()
+            is GenerationsEvent.SelectPreviousVariant -> selectPreviousVariant()
+            is GenerationsEvent.ConfirmVariant -> confirmSelectedVariant()
+            is GenerationsEvent.ResetToForm -> resetToForm()
+        }
+    }
+
+    private fun onDistanceChanged(newDistanceKm: Float) {
         _uiState.update { it.copy(targetDistanceKm = newDistanceKm) }
     }
 
-    fun onCenterPointChanged(newCenter: LatLng) {
+    private fun onCenterPointChanged(newCenter: LatLng) {
         _uiState.update { it.copy(centerPoint = newCenter) }
     }
 
-    fun startGeneration() {
+    private fun startGeneration() {
         val center = _uiState.value.centerPoint
             ?: return _uiState.setError("Failed to set start point.")
 
-        val distanceKm = _uiState.value.targetDistanceKm?.takeIf { it > 0f }
+        val distanceKm = _uiState.value.targetDistanceKm.takeIf { it > 0f }
             ?: return _uiState.setError("Incorrect distance value.")
 
         val distanceMeters = distanceKm * 1000f
@@ -72,7 +90,7 @@ class GenerationsViewModel @Inject constructor(
                 // 1. POST
                 val taskId = generationsRepository.startRouteGeneration(
                     center = center,
-                    targetDistanceMeters = distanceMeters
+                    targetDistanceMeters = distanceMeters,
                 )
                 generationsInfoHolder.setTaskId(taskId)
 
@@ -82,7 +100,7 @@ class GenerationsViewModel @Inject constructor(
                         val currentSteps = (_uiState.value.phase as? GenerationsPhase.Generating)?.steps.orEmpty()
                         _uiState.setError(
                             message = e.localizedMessage ?: "WebSocket connection failed",
-                            steps = currentSteps
+                            steps = currentSteps,
                         )
                     }
                     .collect { wsStatus ->
@@ -117,21 +135,23 @@ class GenerationsViewModel @Inject constructor(
                                         it.copy(
                                             phase = GenerationsPhase.SelectingVariant(
                                                 variants = variants,
-                                                currentIndex = 0
-                                            )
+                                                currentIndex = 0,
+                                            ),
                                         )
                                     }
                                 }
                             }
                         }
                     }
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 _uiState.setError(e.localizedMessage ?: "Unknown error")
             }
         }
     }
 
-    fun selectNextVariant() {
+    private fun selectNextVariant() {
         _uiState.update { state ->
             val currentPhase = state.phase as? GenerationsPhase.SelectingVariant ?: return@update state
             if (!currentPhase.hasNext) return@update state
@@ -139,7 +159,7 @@ class GenerationsViewModel @Inject constructor(
         }
     }
 
-    fun selectPreviousVariant() {
+    private fun selectPreviousVariant() {
         _uiState.update { state ->
             val currentPhase = state.phase as? GenerationsPhase.SelectingVariant ?: return@update state
             if (!currentPhase.hasPrevious) return@update state
@@ -147,27 +167,29 @@ class GenerationsViewModel @Inject constructor(
         }
     }
 
-    fun confirmSelectedVariant(onNavigateToMain: () -> Unit) {
+    private fun confirmSelectedVariant() {
         val currentPhase = _uiState.value.phase as? GenerationsPhase.SelectingVariant ?: return
         val chosen = currentPhase.currentVariant ?: return
 
         activeRideHolder.setFollowedRoute(
             FollowedRoute(
                 distanceMeters = chosen.distanceMeters,
-                points = chosen.points
-            )
+                points = chosen.points,
+            ),
         )
-        onNavigateToMain()
+        viewModelScope.launch {
+            _effects.send(GenerationsEffect.NavigateToMain)
+        }
     }
 
-    fun resetToForm() {
+    private fun resetToForm() {
         generationJob?.cancel()
         _uiState.update { it.copy(phase = GenerationsPhase.Configuring) }
     }
 
     private fun MutableStateFlow<GenerationsScreenUiState>.setError(
         message: String,
-        steps: List<GenerationStepItem> = emptyList()
+        steps: List<GenerationStepItem> = emptyList(),
     ) {
         update {
             it.copy(phase = GenerationsPhase.Error(message = message, steps = steps))
@@ -187,12 +209,12 @@ class GenerationsViewModel @Inject constructor(
             currentOrder = GenerationStage.LOADING_GRAPH.order,
             isCompleted = false,
             isFailed = false,
-            generatingSubtitle = null
+            generatingSubtitle = null,
         )
 
     private fun buildStepsFromWsStatus(
         status: RouteGenerationTaskStatus,
-        fallbackOrder: Int
+        fallbackOrder: Int,
     ): List<GenerationStepItem> {
         val progressPayload = status.payload as? ProgressRouteGenerationTaskStatus
         val currentOrder = mapStateToOrder(status.state) ?: fallbackOrder
@@ -207,7 +229,7 @@ class GenerationsViewModel @Inject constructor(
             currentOrder = currentOrder,
             isCompleted = status.state == RouteGenerationTaskStatusEnum.COMPLETED,
             isFailed = status.state == RouteGenerationTaskStatusEnum.FAILED,
-            generatingSubtitle = generatingSubtitle
+            generatingSubtitle = generatingSubtitle,
         )
     }
 
@@ -215,7 +237,7 @@ class GenerationsViewModel @Inject constructor(
         currentOrder: Int,
         isCompleted: Boolean,
         isFailed: Boolean,
-        generatingSubtitle: String?
+        generatingSubtitle: String?,
     ): List<GenerationStepItem> =
         GenerationStage.entries.map { stage ->
             val stepStatus = when {
@@ -230,7 +252,7 @@ class GenerationsViewModel @Inject constructor(
                 id = stage.id,
                 title = stage.title,
                 subtitle = if (stage == GenerationStage.GENERATING_ROUTE) generatingSubtitle else null,
-                status = stepStatus
+                status = stepStatus,
             )
         }
 }

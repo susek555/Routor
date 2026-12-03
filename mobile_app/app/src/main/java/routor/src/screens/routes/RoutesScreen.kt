@@ -165,7 +165,7 @@ private fun RouteHistoryCard(
                                         modifier = Modifier.size(12.dp)
                                     )
                                     Text(
-                                        text = "Planned",
+                                        text = "Followed",
                                         style = MaterialTheme.typography.labelSmall,
                                         color = Color(0xFF7E57C2),
                                         fontWeight = FontWeight.SemiBold

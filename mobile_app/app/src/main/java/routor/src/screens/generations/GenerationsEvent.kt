@@ -1,7 +1,17 @@
 package routor.src.screens.generations
 
-sealed interface GenerationsEvent {
-    data object TriggerDummyTask: GenerationsEvent
+import org.maplibre.android.geometry.LatLng
 
-    // TODO refactor and use it
+sealed interface GenerationsEvent {
+    data class DistanceChanged(val distanceKm: Float) : GenerationsEvent
+    data class CenterPointChanged(val center: LatLng) : GenerationsEvent
+    data object StartGeneration : GenerationsEvent
+    data object SelectNextVariant : GenerationsEvent
+    data object SelectPreviousVariant : GenerationsEvent
+    data object ConfirmVariant : GenerationsEvent
+    data object ResetToForm : GenerationsEvent
+}
+
+sealed interface GenerationsEffect {
+    data object NavigateToMain : GenerationsEffect
 }
