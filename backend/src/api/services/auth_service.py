@@ -8,7 +8,12 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pwdlib import PasswordHash
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from src.api.exceptions.exceptions import InvalidCredentialsError, InvalidTokenError, UsernameAlreadyExistsError
+from src.api.exceptions.exceptions import (
+    AuthValidationError,
+    InvalidCredentialsError,
+    InvalidTokenError,
+    UsernameAlreadyExistsError,
+)
 from src.database.database import DbSession
 from src.database.models import User
 from src.database.query.auth import (
@@ -56,6 +61,22 @@ class AuthService:
         """Calculates token expiration timestamp in UTC."""
         return datetime.now(UTC) + timedelta(days=days)
 
+    @staticmethod
+    def validate_auth_input(username: str, password: str) -> None:
+        MIN_USERNAME_LENGTH = 3
+        MAX_USERNAME_LENGTH = 64
+        MIN_PASSWORD_LENGTH = 6
+        MAX_PASSWORD_LENGTH = 128
+
+        if len(username) < MIN_USERNAME_LENGTH:
+            raise AuthValidationError("Username must be at least 3 characters long.")
+        if len(username) > MAX_USERNAME_LENGTH:
+            raise AuthValidationError("Username must be at most 64 characters long.")
+        if len(password) < MIN_PASSWORD_LENGTH:
+            raise AuthValidationError("Password must be at least 6 characters long.")
+        if len(password) > MAX_PASSWORD_LENGTH:
+            raise AuthValidationError("Password must be at most 128 characters long.")
+
     @classmethod
     async def register_user(
         cls,
@@ -65,6 +86,8 @@ class AuthService:
     ) -> tuple[str, datetime]:
         """Registers a new user and issues an initial long-lived token."""
         normalized_username = username.strip()
+        cls.validate_auth_input(normalized_username, password)
+
         existing = await get_user_by_username(session, username=normalized_username)
         if existing:
             raise UsernameAlreadyExistsError()
@@ -92,6 +115,8 @@ class AuthService:
     ) -> tuple[str, datetime]:
         """Authenticates user credentials and issues a new token."""
         normalized_username = username.strip()
+        cls.validate_auth_input(normalized_username, password)
+
         user = await get_active_user_by_username(session, username=normalized_username)
         if not user or not cls.verify_password(password, user.password_hash):
             raise InvalidCredentialsError()

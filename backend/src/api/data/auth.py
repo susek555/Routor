@@ -1,17 +1,17 @@
 import datetime
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel
 
 
 class AuthRequest(BaseModel):
-    username: str = Field(min_length=3, max_length=64)
-    password: str = Field(min_length=6, max_length=128)
+    username: str
+    password: str
 
 
 class TokenResponse(BaseModel):
     token: str
     token_type: str = "bearer"
-    expires_at: datetime
+    expires_at: datetime.datetime
 
 
 class LogoutRequest(BaseModel):

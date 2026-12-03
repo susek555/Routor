@@ -32,3 +32,9 @@ class InvalidTokenError(Exception):
     def __init__(self, message: str = "Token is invalid or expired"):
         self.message = message
         super().__init__(self.message)
+
+
+class AuthValidationError(ValueError):
+    def __init__(self, message: str) -> None:
+        super().__init__(message)
+        self.message = message
