@@ -8,7 +8,10 @@ import io.ktor.client.statement.HttpResponse
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.encodedPath
+import io.ktor.http.isSuccess
+import kotlinx.serialization.json.Json
 import routor.src.data.token.SessionManager
+import routor.src.network.api.exceptions.toApiException
 
 private val publicAuthPaths = setOf(
     "/auth/login",
@@ -38,14 +41,19 @@ internal fun HttpClientConfig<*>.installBearerAuth(
     )
 }
 
-internal fun HttpClientConfig<*>.installUnauthorizedValidator(
+internal fun HttpClientConfig<*>.installResponseValidator(
     sessionManager: SessionManager,
+    json: Json,
 ) {
     HttpResponseValidator {
         validateResponse { response: HttpResponse ->
             val path = response.call.request.url.encodedPath
             if (response.status == HttpStatusCode.Unauthorized && !isPublicAuthRequest(path)) {
                 sessionManager.onLoggedOut()
+            }
+
+            if (!response.status.isSuccess()) {
+                throw response.toApiException(json)
             }
         }
     }

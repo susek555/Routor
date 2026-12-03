@@ -15,19 +15,19 @@ import routor.src.data.token.SessionManager
 
 object HttpClientFactory {
     // TODO move it to config file
-    const val BASE_HOST = "prepare-observations-elizabeth-indices.trycloudflare.com"
+    const val BASE_HOST = "orders-evolution-sensitive-tracking.trycloudflare.com"
     const val BASE_HTTPS_URL = "https://$BASE_HOST/"
     const val BASE_WS_URL = "wss://$BASE_HOST/"
+
+    private val json = Json {
+        prettyPrint = true
+        ignoreUnknownKeys = true
+    }
 
     fun create(sessionManager: SessionManager): HttpClient {
         return HttpClient(CIO) {
             install(ContentNegotiation) {
-                json(
-                    Json {
-                        prettyPrint = true
-                        ignoreUnknownKeys = true
-                    },
-                )
+                json(json)
             }
 
             defaultRequest {
@@ -41,9 +41,9 @@ object HttpClientFactory {
             install(HttpCache)
             install(WebSockets)
 
-            // Attach Bearer token for protected endpoints and clear session on 401
+            // Attach Bearer token for protected endpoints
             installBearerAuth(sessionManager)
-            installUnauthorizedValidator(sessionManager)
+            installResponseValidator(sessionManager, json)
         }
     }
 }

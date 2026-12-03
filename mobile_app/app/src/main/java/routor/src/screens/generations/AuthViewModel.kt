@@ -27,6 +27,7 @@ class AuthViewModel @Inject constructor(
         when (event) {
             is AuthEvent.UsernameChanged -> onUsernameChanged(event.username)
             is AuthEvent.PasswordChanged -> onPasswordChanged(event.password)
+            is AuthEvent.ConfirmPasswordChanged -> onConfirmPasswordChanged(event.confirmPassword)
             is AuthEvent.ToggleMode -> toggleMode()
             is AuthEvent.Submit -> submit()
             is AuthEvent.Logout -> logout()
@@ -41,10 +42,15 @@ class AuthViewModel @Inject constructor(
         _uiState.update { it.copy(password = value, errorMessage = null) }
     }
 
+    private fun onConfirmPasswordChanged(value: String) {
+        _uiState.update { it.copy(confirmPassword = value, errorMessage = null) }
+    }
+
     private fun toggleMode() {
         _uiState.update {
             it.copy(
                 isRegisterMode = !it.isRegisterMode,
+                confirmPassword = "",
                 errorMessage = null,
             )
         }
@@ -60,6 +66,17 @@ class AuthViewModel @Inject constructor(
             return
         }
 
+        if (current.isRegisterMode) {
+            if (current.confirmPassword.isBlank()) {
+                _uiState.update { it.copy(errorMessage = "Please confirm your password.") }
+                return
+            }
+            if (rawPassword != current.confirmPassword) {
+                _uiState.update { it.copy(errorMessage = "Passwords do not match.") }
+                return
+            }
+        }
+
         if (current.isSubmitting) return
 
         viewModelScope.launch {
@@ -70,8 +87,14 @@ class AuthViewModel @Inject constructor(
                 } else {
                     authRepository.login(trimmedUsername, rawPassword)
                 }
-                // Clear sensitive password field after successful authentication
-                _uiState.update { it.copy(password = "", isSubmitting = false) }
+                // Clear sensitive password fields after successful authentication
+                _uiState.update {
+                    it.copy(
+                        password = "",
+                        confirmPassword = "",
+                        isSubmitting = false,
+                    )
+                }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -80,6 +103,10 @@ class AuthViewModel @Inject constructor(
                 } else {
                     "Sign in failed."
                 }
+
+                // TODO log it or display
+                println(e.stackTraceToString())
+
                 _uiState.update {
                     it.copy(
                         isSubmitting = false,
@@ -103,6 +130,7 @@ class AuthViewModel @Inject constructor(
                 _uiState.update {
                     it.copy(
                         password = "",
+                        confirmPassword = "",
                         isSubmitting = false,
                     )
                 }
