@@ -6,11 +6,7 @@ import numpy as np
 from src.generate_routes.algorithm.aco.edge_pheromone_registry import EdgePheromoneRegistry
 from src.generate_routes.algorithm.aco.heuristics import BudgetManager
 from src.generate_routes.algorithm.aco.utils.stage_walker import WalkerParams
-from src.generate_routes.algorithm.common_utils import (
-    get_min_edge_length,
-    get_node_coords,
-    haversine,
-)
+from src.generate_routes.algorithm.common_utils import AreaDistanceCalculator, get_min_edge_length, get_node_coords
 from src.generate_routes.data.map import Map
 
 
@@ -41,6 +37,7 @@ class StageWalker:
         self.registry = pheromone_registry
         self.budget_manager = budget_manager
         self.params = params
+        self.dist_calc: AreaDistanceCalculator = AreaDistanceCalculator.get_instance()
 
         self.node_coord_cache: dict[int, tuple[float, float]] = {}
         self.edge_len_cache: dict[tuple[int, int], float] = {}
@@ -84,7 +81,7 @@ class StageWalker:
                 abs(lat_v - lat_p) < self.params.bounding_box.DEG_LAT
                 and abs(lon_v - lon_p) < self.params.bounding_box.DEG_LON
             ):
-                if haversine((lat_v, lon_v), (lat_p, lon_p)) < threshold_dist:
+                if self.dist_calc.distance((lat_v, lon_v), (lat_p, lon_p)) < threshold_dist:
                     return True
         return False
 
@@ -114,10 +111,10 @@ class StageWalker:
 
         coord_curr = self._get_coord(graph, state.current)
         coord_dest = self._get_coord(graph, state.dest)
-        dist_to_dest = haversine(coord_curr, coord_dest)
+        dist_to_dest = self.dist_calc.distance(coord_curr, coord_dest)
 
         if dist_to_dest < self.params.approach_zone_radius_meters:
-            progress_moves = [v for v in valid_moves if haversine(self._get_coord(graph, v), coord_dest) < dist_to_dest]
+            progress_moves = [v for v in valid_moves if self.dist_calc.distance(self._get_coord(graph, v), coord_dest) < dist_to_dest]
             if progress_moves:
                 return progress_moves
 

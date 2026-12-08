@@ -5,7 +5,7 @@ from src.generate_routes.algorithm.common_utils import (
     get_heading_rad,
     get_min_edge_length,
     get_node_coords,
-    haversine,
+    AreaDistanceCalculator
 )
 from src.generate_routes.data.map import Map
 
@@ -31,6 +31,7 @@ class BudgetManager:
         self.target_distance = max(target_distance, 1.0)
         self.params = params or BudgetParams()
         self.num_stages = len(checkpoints)
+        self.dist_calc: AreaDistanceCalculator = AreaDistanceCalculator.get_instance()
 
         # Caches to avoid redundant networkx/geodetic lookups during ant runs
         self.node_coord_cache: dict[int, tuple[float, float]] = {}
@@ -62,7 +63,7 @@ class BudgetManager:
 
             coord_start = self._get_coord(graph, start_node)
             coord_next = self._get_coord(graph, next_node)
-            stage_distances.append(max(haversine(coord_start, coord_next), self.params.epsilon_offset))
+            stage_distances.append(max(self.dist_calc.distance(coord_start, coord_next), self.params.epsilon_offset))
 
         total_euclidean = sum(stage_distances)
         return [self.target_distance * (dist / total_euclidean) for dist in stage_distances]
@@ -89,7 +90,7 @@ class BudgetManager:
         coord_dest = self._get_coord(graph, dest_node)
 
         remaining_budget = effective_budget - dist_done_in_stage
-        remaining_direct = max(haversine(coord_curr, coord_dest), self.params.epsilon_offset)
+        remaining_direct = max(self.dist_calc.distance(coord_curr, coord_dest), self.params.epsilon_offset)
         return remaining_budget / remaining_direct
 
     def _calculate_turn_penalty(
@@ -149,8 +150,8 @@ class BudgetManager:
         coord_v = self._get_coord(graph, v)
         coord_dest = self._get_coord(graph, dest_node)
 
-        dist_u_dest = haversine(coord_u, coord_dest)
-        dist_v_dest = haversine(coord_v, coord_dest)
+        dist_u_dest = self.dist_calc.distance(coord_u, coord_dest)
+        dist_v_dest = self.dist_calc.distance(coord_v, coord_dest)
         progress_meters = dist_u_dest - dist_v_dest
 
         turn_factor = self._calculate_turn_penalty(prev_node, u, v, graph)

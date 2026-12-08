@@ -4,10 +4,11 @@ import os
 import time
 
 import folium
+import numpy as np
 from folium import LayerControl
 from src.generate_routes.algorithm.checkpoint_refiner import CheckpointRefiner
 from src.generate_routes.algorithm.checkpoints_generator import CheckpointsGenerator
-from src.generate_routes.algorithm.common_utils import get_heading_rad, haversine
+from src.generate_routes.algorithm.common_utils import AreaDistanceCalculator, get_heading_rad, haversine
 from src.generate_routes.algorithm.evaluator import RouteEvaluator
 from src.generate_routes.algorithm.evaluator_params import BoundingBoxEnum, EvaluatorParams
 from src.generate_routes.algorithm.snapper import Snapper
@@ -131,11 +132,9 @@ def visualize_all_routes_overlaps(
     exclusion_radius: float,
     output_html_path: str = "routes_overlap_comparison.html",
 ) -> None:
-    """Generuje wspólną mapę Folium dla wszystkich tras z detekcją nakładań."""
+    """Generates a shared Folium map for all routes with overlap detection."""
     debug_map = create_base_map(snapped_center, zoom=14)
-
-    deg_lat = evaluator_params.bounding_box.DEG_LAT
-    deg_lon = evaluator_params.bounding_box.DEG_LON
+    dist_calc = AreaDistanceCalculator.get_instance()
 
     zone_layer = folium.FeatureGroup(name="Strefa Start/Meta (Ochronna)", show=True)
     folium.Circle(
@@ -155,7 +154,34 @@ def visualize_all_routes_overlaps(
 
     total_out_and_back = 0
     total_opposite = 0
-    start_coord = (snapped_center.latitude, snapped_center.longitude)
+    start_x = snapped_center.longitude * dist_calc.lon_scale
+    start_y = snapped_center.latitude * dist_calc.lat_scale
+    exclusion_sq = exclusion_radius * exclusion_radius
+    corridor_thresh = evaluator_params.default_corridor_threshold_meters
+    corridor_thresh_sq = corridor_thresh * corridor_thresh
+
+    def _is_xy_in_zone(x: float, y: float) -> bool:
+        dx = x - start_x
+        dy = y - start_y
+        return (dx * dx + dy * dy) <= exclusion_sq
+
+    def _is_perpendicular_xy(
+        curr_x: float,
+        curr_y: float,
+        prev_x: float,
+        prev_y: float,
+        curr_heading: float,
+    ) -> bool:
+        dx = curr_x - prev_x
+        dy = curr_y - prev_y
+        if dx == 0.0 and dy == 0.0:
+            return False
+        connector_heading = math.atan2(dy, dx)
+        angle_to_conn = abs(curr_heading - connector_heading)
+        if angle_to_conn > math.pi:
+            angle_to_conn = 2.0 * math.pi - angle_to_conn
+        cross_angle = abs(angle_to_conn - (math.pi / 2.0))
+        return cross_angle < evaluator_params.max_perpendicular_deviation_rad
 
     for idx, item in enumerate(routes_data, start=1):
         full_path: list[int] = item["path"]
@@ -168,8 +194,11 @@ def visualize_all_routes_overlaps(
         route_group = folium.FeatureGroup(name=f"Nakładania - Trasa #{idx}", show=(idx == 1))
 
         path_coords: list[tuple[float, float]] = []
-        for u, v in zip(full_path[:-1], full_path[1:]):
-            samples, _ = evaluator.edge_info_cache.get((u, v), ([(0.0, 0.0)], 1.0))
+        for u, v in zip(full_path[:-1], full_path[1:], strict=False):
+            samples, _, _ = evaluator.edge_info_cache.get(
+                (u, v),
+                ([(0.0, 0.0)], np.zeros((1, 2), dtype=np.float64), 1.0),
+            )
             path_coords.extend(samples)
 
         folium.PolyLine(
@@ -181,7 +210,8 @@ def visualize_all_routes_overlaps(
         ).add_to(route_group)
 
         visited_edges: set[frozenset[int]] = set()
-        history: list[tuple[tuple[float, float], float, float, bool]] = []
+        # Entry format: ((lat, lon), (x, y), heading, cum_dist, in_zone)
+        history: list[tuple[tuple[float, float], tuple[float, float], float, float, bool]] = []
         current_cumulative_dist = 0.0
 
         out_and_back_count = 0
@@ -193,15 +223,19 @@ def visualize_all_routes_overlaps(
                 continue
 
             edge_key = frozenset((u, v))
-            samples, edge_len = evaluator.edge_info_cache.get((u, v), ([(0.0, 0.0)], 1.0))
+            samples, samples_xy, edge_len = evaluator.edge_info_cache.get(
+                (u, v),
+                ([(0.0, 0.0)], np.zeros((1, 2), dtype=np.float64), 1.0),
+            )
 
             c_u = evaluator.node_coord_cache.get(u, (0.0, 0.0))
             c_v = evaluator.node_coord_cache.get(v, (0.0, 0.0))
             curr_heading = get_heading_rad(c_u, c_v)
 
-            is_edge_protected = any(evaluator._is_near_start_finish(pt, start_coord) for pt in samples)
+            edge_zones = [_is_xy_in_zone(float(xy[0]), float(xy[1])) for xy in samples_xy]
+            is_edge_protected = any(edge_zones)
 
-            # 1. Bezwzględne powtórzenie topologiczne
+            # 1. Topological edge repetition check
             if edge_key in visited_edges:
                 if not is_edge_protected:
                     out_and_back_count += 1
@@ -221,67 +255,74 @@ def visualize_all_routes_overlaps(
                         ),
                     ).add_to(route_group)
             else:
-                # 2. Przeciwbieżny korytarz
+                # 2. Opposite corridor overlap check
                 if not is_edge_protected:
                     conflict_found = False
-                    for pt in samples:
-                        if evaluator._is_near_start_finish(pt, start_coord):
+                    for pt, xy, pt_in_zone in zip(samples, samples_xy, edge_zones, strict=False):
+                        if pt_in_zone:
                             continue
 
                         lat_m, lon_m = pt
-                        for (prev_lat, prev_lon), prev_heading, prev_cum_dist, prev_in_zone in history:
+                        curr_x = float(xy[0])
+                        curr_y = float(xy[1])
+
+                        for (prev_lat, prev_lon), (
+                            prev_x,
+                            prev_y,
+                        ), prev_heading, prev_cum_dist, prev_in_zone in history:
                             if prev_in_zone:
                                 continue
 
                             if (current_cumulative_dist - prev_cum_dist) < evaluator_params.min_path_separation_meters:
                                 continue
 
-                            if abs(lat_m - prev_lat) < deg_lat and abs(lon_m - prev_lon) < deg_lon:
-                                dist = haversine(pt, (prev_lat, prev_lon))
-                                if dist < evaluator_params.default_corridor_threshold_meters:
-                                    delta_heading = abs(curr_heading - prev_heading)
-                                    if delta_heading > math.pi:
-                                        delta_heading = 2.0 * math.pi - delta_heading
+                            dx = curr_x - prev_x
+                            dy = curr_y - prev_y
+                            dist_sq = dx * dx + dy * dy
+                            if dist_sq < corridor_thresh_sq:
+                                dist = math.sqrt(dist_sq)
+                                delta_heading = abs(curr_heading - prev_heading)
+                                if delta_heading > math.pi:
+                                    delta_heading = 2.0 * math.pi - delta_heading
 
-                                    if delta_heading >= evaluator_params.antiparallel_min_rad:
-                                        if evaluator._is_perpendicular_corridor(pt, (prev_lat, prev_lon), curr_heading):
-                                            opposite_count += 1
-                                            folium.CircleMarker(
-                                                location=[lat_m, lon_m],
-                                                radius=5,
-                                                color="#9c27b0",
-                                                fill=True,
-                                                fill_color="#9c27b0",
-                                                fill_opacity=0.9,
-                                                popup=(
-                                                    f"<b>TRASA #{idx} - OPPOSITE CORRIDOR</b><br>"
-                                                    f"Krok: {i}<br>"
-                                                    f"Separacja wzdłuż trasy: {current_cumulative_dist - prev_cum_dist:.1f}m<br>"
-                                                    f"Odległość boczna: {dist:.1f}m &lt; {evaluator_params.default_corridor_threshold_meters}m<br>"
-                                                    f"Kąt zwrotu: {math.degrees(delta_heading):.1f}°<br>"
-                                                    f"Mnożnik kary: {evaluator_params.opposite_corridor_penalty_multiplier}x"
-                                                ),
-                                            ).add_to(route_group)
+                                if delta_heading >= evaluator_params.antiparallel_min_rad:
+                                    if _is_perpendicular_xy(curr_x, curr_y, prev_x, prev_y, curr_heading):
+                                        opposite_count += 1
+                                        folium.CircleMarker(
+                                            location=[lat_m, lon_m],
+                                            radius=5,
+                                            color="#9c27b0",
+                                            fill=True,
+                                            fill_color="#9c27b0",
+                                            fill_opacity=0.9,
+                                            popup=(
+                                                f"<b>TRASA #{idx} - OPPOSITE CORRIDOR</b><br>"
+                                                f"Krok: {i}<br>"
+                                                f"Separacja wzdłuż trasy: {current_cumulative_dist - prev_cum_dist:.1f}m<br>"
+                                                f"Odległość boczna: {dist:.1f}m &lt; {corridor_thresh}m<br>"
+                                                f"Kąt zwrotu: {math.degrees(delta_heading):.1f}°<br>"
+                                                f"Mnożnik kary: {evaluator_params.opposite_corridor_penalty_multiplier}x"
+                                            ),
+                                        ).add_to(route_group)
 
-                                            folium.PolyLine(
-                                                locations=[[lat_m, lon_m], [prev_lat, prev_lon]],
-                                                color="#ffc107",
-                                                weight=2,
-                                                dash_array="4, 6",
-                                                opacity=0.8,
-                                                tooltip=f"T#{idx} Konflikt korytarza: {dist:.1f}m",
-                                            ).add_to(route_group)
+                                        folium.PolyLine(
+                                            locations=[[lat_m, lon_m], [prev_lat, prev_lon]],
+                                            color="#ffc107",
+                                            weight=2,
+                                            dash_array="4, 6",
+                                            opacity=0.8,
+                                            tooltip=f"T#{idx} Konflikt korytarza: {dist:.1f}m",
+                                        ).add_to(route_group)
 
-                                            conflict_found = True
-                                            break
+                                        conflict_found = True
+                                        break
 
                         if conflict_found:
                             break
 
             visited_edges.add(edge_key)
-            for pt in samples:
-                in_zone = evaluator._is_near_start_finish(pt, start_coord)
-                history.append((pt, curr_heading, current_cumulative_dist, in_zone))
+            for pt, xy, pt_in_zone in zip(samples, samples_xy, edge_zones, strict=False):
+                history.append((pt, (float(xy[0]), float(xy[1])), curr_heading, current_cumulative_dist, pt_in_zone))
 
             current_cumulative_dist += edge_len
 
@@ -300,12 +341,16 @@ def visualize_all_routes_overlaps(
 
 
 def main():
-    center = GeoPoint(latitude=50.45, longitude=23.423)  # TL
+    # center = GeoPoint(latitude=50.45, longitude=23.423)  # TL
     # center = GeoPoint(latitude=52.323832, longitude=20.948670)
-    # center = GeoPoint(latitude=52.23, longitude=21.00)  # WWA
+    center = GeoPoint(latitude=52.23, longitude=21.00)  # WWA
     # center = GeoPoint(latitude=50.485, longitude=23.495)  # Justynowka
-    radius_meters = 5000.0
+    radius_meters = 10000.0
     target_distance_meters = 2.0 * radius_meters
+
+    # --- 0. CONFIGURE DISTANCE CALCULATOR ---
+    dist_calc = AreaDistanceCalculator.get_instance()
+    dist_calc.configure(ref_lat=center.latitude)
 
     print("1. Pobieranie surowego grafu OSM raz dla całego obszaru...")
     raw_graph = GraphBuilder.build_graph(center, radius_meters)

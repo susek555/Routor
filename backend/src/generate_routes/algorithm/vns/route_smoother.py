@@ -1,6 +1,6 @@
 import networkx as nx
 
-from src.generate_routes.algorithm.common_utils import haversine
+from src.generate_routes.algorithm.common_utils import AreaDistanceCalculator
 from src.generate_routes.algorithm.evaluator import RouteEvaluator
 from src.generate_routes.algorithm.vns.detour_sampler import DetourSampler
 from src.generate_routes.algorithm.vns.vns_params import SmootherParams
@@ -23,15 +23,16 @@ class RouteSmoother:
         self.sampler = sampler
         self.reference_graph = reference_graph
         self.target_distance = target_distance
+        self.dist_calc: AreaDistanceCalculator = AreaDistanceCalculator.get_instance()
 
     def calculate_path_distance(self, path: list[int]) -> float:
         """Calculates total path distance using cached edge lengths."""
         if not path or len(path) < 2:  # noqa: PLR2004
             return 0.0
         return sum(
-            self.evaluator.edge_info_cache.get((u, v), ([], self.params.default_fallback_edge_length))[1]
+            self.evaluator.edge_info_cache.get((u, v), ([], None, self.params.default_fallback_edge_length))[2]
             for u, v in zip(path[:-1], path[1:], strict=False)
-        )
+    )
 
     def smooth(self, full_path: list[int]) -> tuple[list[int], float]:
         """Removes local micro-spurs with safety guards against collapsing the loop."""
@@ -59,7 +60,7 @@ class RouteSmoother:
 
                 target_coord = self.sampler.get_coord(full_path[j], self.reference_graph)
 
-                if haversine(curr_coord, target_coord) < self.params.micro_spur_proximity_meters:
+                if self.dist_calc.distance(curr_coord, target_coord) < self.params.micro_spur_proximity_meters:
                     try:
                         shortcut = nx.shortest_path(
                             self.reference_graph,

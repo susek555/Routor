@@ -1,7 +1,10 @@
 import math
+from dataclasses import dataclass
 
 import networkx as nx
+import numpy as np
 
+from src.generate_routes.algorithm.common_utils import AreaDistanceCalculator
 from src.generate_routes.data.geo_point import GeoPoint
 from src.generate_routes.data.map import Map
 
@@ -17,73 +20,67 @@ SLACK_FOCAL_GROWTH_FACTOR = 0.20
 EXPECTED_CHECKPOINT_COUNT = 4
 
 
+@dataclass(frozen=True)
+class _CorridorSpec:
+    """Defines a directed checkpoint corridor and its lateral slack bounds."""
+
+    start_point: GeoPoint
+    end_point: GeoPoint
+    base_slack: float
+    max_slack: float
+
+
 class Subgrapher:
     """Extracts, buffers, and prunes stage subgraphs along sequential checkpoint corridors."""
-
-    @staticmethod
-    def _haversine_distance(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
-        """Calculates the great-circle distance in meters between two points on Earth."""
-        earth_radius_meters = 6371000.0
-        phi1 = math.radians(lat1)
-        phi2 = math.radians(lat2)
-        delta_phi = math.radians(lat2 - lat1)
-        delta_lambda = math.radians(lon2 - lon1)
-
-        haversine_formula = (
-            math.sin(delta_phi / 2.0) ** 2 + math.cos(phi1) * math.cos(phi2) * math.sin(delta_lambda / 2.0) ** 2
-        )
-        return 2.0 * earth_radius_meters * math.atan2(math.sqrt(haversine_formula), math.sqrt(1.0 - haversine_formula))
-
-    @classmethod
-    def _is_node_in_corridor_or_buffer(
-        cls,
-        node_lat: float,
-        node_lon: float,
-        start_point: GeoPoint,
-        end_point: GeoPoint,
-        max_perimeter: float,
-    ) -> bool:
-        """Checks if coordinates lie within either the ellipse perimeter or checkpoint buffer spheres."""
-        dist_start = cls._haversine_distance(start_point.latitude, start_point.longitude, node_lat, node_lon)
-        dist_end = cls._haversine_distance(node_lat, node_lon, end_point.latitude, end_point.longitude)
-
-        # 1. Checkpoint sphere buffers (provides topological bypasses around tight junctions)
-        if dist_start <= CHECKPOINT_BUFFER_RADIUS_METERS or dist_end <= CHECKPOINT_BUFFER_RADIUS_METERS:
-            return True
-
-        # 2. Main elliptical corridor boundary
-        return (dist_start + dist_end) <= max_perimeter
 
     @classmethod
     def _extract_corridor_nodes(
         cls,
         graph: Map,
-        start_point: GeoPoint,
-        end_point: GeoPoint,
-        base_slack: float,
-        max_slack: float,
+        calc: AreaDistanceCalculator,
+        corridor: _CorridorSpec,
     ) -> set[int]:
         """Extracts node IDs situated within the corridor ellipse and checkpoint radial buffers."""
-        focal_dist = cls._haversine_distance(
-            start_point.latitude, start_point.longitude, end_point.latitude, end_point.longitude
-        )
+        start_x = corridor.start_point.longitude * calc.lon_scale
+        start_y = corridor.start_point.latitude * calc.lat_scale
+        end_x = corridor.end_point.longitude * calc.lon_scale
+        end_y = corridor.end_point.latitude * calc.lat_scale
+
+        focal_dist = math.hypot(end_x - start_x, end_y - start_y)
         c = focal_dist / 2.0
 
-        semi_minor_b = min(base_slack + SLACK_FOCAL_GROWTH_FACTOR * focal_dist, max_slack)
+        semi_minor_b = min(corridor.base_slack + SLACK_FOCAL_GROWTH_FACTOR * focal_dist, corridor.max_slack)
         semi_major_a = math.hypot(c, semi_minor_b)
         max_perimeter = 2.0 * semi_major_a
 
-        corridor_node_ids: set[int] = set()
+        node_ids: list[int] = []
+        coords_latlon: list[tuple[float, float]] = []
+
         for node_id, node_attrs in graph.nodes(data=True):
             lat = node_attrs.get("y", node_attrs.get("lat"))
             lon = node_attrs.get("x", node_attrs.get("lon"))
             if lat is None or lon is None:
                 continue
+            node_ids.append(node_id)
+            coords_latlon.append((float(lat), float(lon)))
 
-            if cls._is_node_in_corridor_or_buffer(lat, lon, start_point, end_point, max_perimeter):
-                corridor_node_ids.add(node_id)
+        if not node_ids:
+            return set()
 
-        return corridor_node_ids
+        xy = calc.to_xy_array(coords_latlon)
+        dx_start = xy[:, 0] - start_x
+        dy_start = xy[:, 1] - start_y
+        dist_start = np.hypot(dx_start, dy_start)
+
+        dx_end = xy[:, 0] - end_x
+        dy_end = xy[:, 1] - end_y
+        dist_end = np.hypot(dx_end, dy_end)
+
+        in_buffer = (dist_start <= CHECKPOINT_BUFFER_RADIUS_METERS) | (dist_end <= CHECKPOINT_BUFFER_RADIUS_METERS)
+        in_ellipse = (dist_start + dist_end) <= max_perimeter
+        selected_mask = in_buffer | in_ellipse
+
+        return {node_ids[idx] for idx in np.flatnonzero(selected_mask)}
 
     @staticmethod
     def _prune_dead_ends(graph: nx.Graph, protected_nodes: set[int]) -> nx.Graph:
@@ -156,17 +153,22 @@ class Subgrapher:
         if len(checkpoints) != EXPECTED_CHECKPOINT_COUNT:
             return [map_graph.copy()]
 
+        calc = AreaDistanceCalculator.get_instance()
         pts = list(checkpoints) + [checkpoints[0]]
         nodes = list(checkpoint_node_ids) + [checkpoint_node_ids[0]] if checkpoint_node_ids else None
 
         stage_subgraphs: list[Map] = []
         for i in range(len(pts) - 1):
-            stage_nodes = cls._extract_corridor_nodes(
-                graph=map_graph,
+            corridor = _CorridorSpec(
                 start_point=pts[i],
                 end_point=pts[i + 1],
                 base_slack=base_lateral_slack,
                 max_slack=max_lateral_slack,
+            )
+            stage_nodes = cls._extract_corridor_nodes(
+                graph=map_graph,
+                calc=calc,
+                corridor=corridor,
             )
 
             src = nodes[i] if nodes else None

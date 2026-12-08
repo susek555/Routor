@@ -3,7 +3,7 @@ import random
 from collections.abc import Callable
 from dataclasses import dataclass
 
-from src.generate_routes.algorithm.common_utils import haversine
+from src.generate_routes.algorithm.common_utils import AreaDistanceCalculator
 from src.generate_routes.algorithm.vns.detour_sampler import DetourSampler
 from src.generate_routes.algorithm.vns.vns_params import NeighborhoodParams
 from src.generate_routes.data.map import Map
@@ -46,6 +46,7 @@ class NeighborhoodOperator:
         self.checkpoints = checkpoints
         self.target_distance = target_distance
         self.num_stages = len(checkpoints)
+        self.dist_calc: AreaDistanceCalculator = AreaDistanceCalculator.get_instance()
 
         self._stage_nodes_cache: list[list[int]] = [list(g.nodes()) for g in self.stage_graphs]
         self.stats: dict[int, OperatorStats] = {k: OperatorStats() for k in range(1, self.params.max_k + 1)}
@@ -163,7 +164,7 @@ class NeighborhoodOperator:
             n
             for n in self._stage_nodes_cache[cp_idx_to_shift]
             if self.params.checkpoint_min_shift_distance_meters
-            <= haversine(self.sampler.get_coord(n, g_curr), c_cp)
+            <= self.dist_calc.distance(self.sampler.get_coord(n, g_curr), c_cp)
             <= self.params.checkpoint_shift_radius_meters
             and n not in other_cps
         ]

@@ -50,7 +50,7 @@ class StageConnector:
                 stage_path.extend(segment[1:])
 
             for src, dst in zip(segment[:-1], segment[1:], strict=False):
-                _, edge_len = self.evaluator.edge_info_cache.get((src, dst), ([], 1.0))
+                _, _, edge_len = self.evaluator.edge_info_cache.get((src, dst), ([], None, 1.0))
                 stage_distance += edge_len
 
         return stage_path, stage_distance

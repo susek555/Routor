@@ -1,7 +1,7 @@
 import math
 import random
 
-from src.generate_routes.algorithm.common_utils import get_node_coords, haversine
+from src.generate_routes.algorithm.common_utils import AreaDistanceCalculator, get_node_coords
 from src.generate_routes.algorithm.vns.vns_params import SamplerParams
 from src.generate_routes.data.map import Map
 
@@ -16,6 +16,7 @@ class DetourSampler:
     ) -> None:
         self.params = params
         self.node_coord_cache = node_coord_cache
+        self.dist_calc: AreaDistanceCalculator = AreaDistanceCalculator.get_instance()
 
     def get_coord(self, node: int, graph: Map) -> tuple[float, float]:
         """Retrieves latitude/longitude coordinates from cache or graph with lazy lookup."""
@@ -29,8 +30,8 @@ class DetourSampler:
         c_start = self.get_coord(start_node, graph)
         c_dest = self.get_coord(dest_node, graph)
 
-        in_start_zone = haversine(c_node, c_start) <= self.params.approach_lock_radius_meters
-        in_dest_zone = haversine(c_node, c_dest) <= self.params.approach_lock_radius_meters
+        in_start_zone = self.dist_calc.distance(c_node, c_start) <= self.params.approach_lock_radius_meters
+        in_dest_zone = self.dist_calc.distance(c_node, c_dest) <= self.params.approach_lock_radius_meters
 
         return in_start_zone or in_dest_zone
 
@@ -47,9 +48,9 @@ class DetourSampler:
         c_u = self.get_coord(u, graph)
         c_w = self.get_coord(w, graph)
 
-        dist_u_node = haversine(c_u, c_node)
-        dist_node_w = haversine(c_node, c_w)
-        direct_dist = max(haversine(c_u, c_w), self.params.direct_dist_epsilon)
+        dist_u_node = self.dist_calc.distance(c_u, c_node)
+        dist_node_w = self.dist_calc.distance(c_node, c_w)
+        direct_dist = max(self.dist_calc.distance(c_u, c_w), self.params.direct_dist_epsilon)
 
         detour_cost = (dist_u_node + dist_node_w) - direct_dist
 

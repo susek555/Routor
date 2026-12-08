@@ -1,9 +1,8 @@
-import math
 from typing import Any
 
-import numpy as np
 from scipy.spatial import KDTree
 
+from src.generate_routes.algorithm.common_utils import AreaDistanceCalculator
 from src.generate_routes.data.geo_point import GeoPoint
 from src.generate_routes.data.map import Map
 
@@ -19,8 +18,7 @@ class Snapper:
         self.raw_graph: Map = raw_map
         self.valid_node_ids: list[int] = []
         self._kdtree: KDTree | None = None
-        self._lat_scale: float = 111_320.0
-        self._lon_scale: float = 111_320.0
+        self.dist_calc: AreaDistanceCalculator = AreaDistanceCalculator.get_instance()
 
         self._build_index()
 
@@ -51,7 +49,7 @@ class Snapper:
 
     def _build_index(self) -> None:
         """Builds a metric 2D KDTree index of eligible non-service nodes."""
-        coords_meters: list[list[float]] = []
+        valid_coords_latlon: list[tuple[float, float]] = []
         node_latitudes: list[float] = []
 
         for node_id, node_attrs in self.raw_graph.nodes(data=True):
@@ -63,21 +61,12 @@ class Snapper:
             if self._is_valid_node(node_id):
                 self.valid_node_ids.append(node_id)
                 node_latitudes.append(lat)
+                valid_coords_latlon.append((lat, lon))
 
         if not self.valid_node_ids:
             return
 
-        # Calculate metric projection scales using the mean latitude
-        ref_lat = float(np.mean(node_latitudes))
-        self._lat_scale = 111_320.0
-        self._lon_scale = 111_320.0 * math.cos(math.radians(ref_lat))
-
-        for node_id in self.valid_node_ids:
-            node_attrs = self.raw_graph.nodes[node_id]
-            lat = node_attrs.get("y", node_attrs.get("lat"))
-            lon = node_attrs.get("x", node_attrs.get("lon"))
-            coords_meters.append([lon * self._lon_scale, lat * self._lat_scale])
-
+        coords_meters = self.dist_calc.to_xy_array(valid_coords_latlon)
         self._kdtree = KDTree(coords_meters)
 
     def snap_point(self, point: GeoPoint) -> tuple[int, GeoPoint]:
@@ -88,8 +77,8 @@ class Snapper:
         if self._kdtree is None or not self.valid_node_ids:
             raise ValueError("No valid non-service nodes found in raw graph for snapping.")
 
-        target_x = point.longitude * self._lon_scale
-        target_y = point.latitude * self._lat_scale
+        target_x = point.longitude * self.dist_calc.lon_scale
+        target_y = point.latitude * self.dist_calc.lat_scale
 
         _, nearest_idx = self._kdtree.query([target_x, target_y])
         best_node_id = self.valid_node_ids[nearest_idx]

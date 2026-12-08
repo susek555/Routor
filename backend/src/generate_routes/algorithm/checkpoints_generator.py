@@ -15,13 +15,21 @@ class CheckpointsGenerator:
     EARTH_RADIUS = 6_371_000.0  # Earth radius in meters
 
     @classmethod
-    def _sample_fat_tail(cls, df: float = 3.0) -> float:
+    def _sample_fat_tail_positive(cls, df: float = 3.0, scale: float = 1.0) -> float:
         """
-        Samples a positive value from a heavy-tailed distribution (Student's t, df=3),
-        normalized within a typical range around 1.0.
+        Samples a positive heavy-tailed value from Student's t distribution
+        without hard clipping.
         """
-        val = abs(np.random.standard_t(df=df))
-        return float(np.clip(val, 0.2, 2.5))
+        val = abs(float(np.random.standard_t(df=df)))
+        return val * scale
+
+    @staticmethod
+    def _squash_to_range(x: float, low: float, high: float, center: float = 1.0, steepness: float = 0.7) -> float:
+        """Smoothly maps a real value into (low, high) without hard clipping."""
+        mid = 0.5 * (low + high)
+        half_span = 0.5 * (high - low)
+        normalized = (x - center) * steepness
+        return mid + half_span * math.tanh(normalized)
 
     @classmethod
     def _meters_to_geopoint(cls, center: GeoPoint, dx: float, dy: float) -> GeoPoint:
@@ -39,17 +47,18 @@ class CheckpointsGenerator:
         Generates 3 intermediate checkpoints creating an open, non-self-intersecting loop framework.
         """
         # ==========================================
-        # Step I: Cloud center direction angle [0, 2pi]
+        # Step I & II: Cloud center position [dx, dy]
+        # Smoothly mapped distance into [0.35R, 0.70R]
         # ==========================================
         theta_center = random.uniform(0, 2 * math.pi)  # noqa: S311 not a cryptographic purpose
-
-        # ==========================================
-        # Step II: Cloud center distance from start
-        # Placed around 0.45 - 0.65 of radius to leave ample room for opening up
-        # ==========================================
-        d_scale = 0.50 * radius
-        noise = (cls._sample_fat_tail(df=3.0) - 1.0) * 0.2
-        d_center = np.clip(d_scale * (1.0 + noise), 0.35 * radius, 0.70 * radius)
+        raw_d_factor = cls._sample_fat_tail_positive(df=3.0, scale=1.0)
+        d_center = radius * cls._squash_to_range(
+            x=raw_d_factor,
+            low=0.35,
+            high=0.70,
+            center=1.0,
+            steepness=0.8,
+        )
 
         cx = d_center * math.cos(theta_center)
         cy = d_center * math.sin(theta_center)
@@ -82,8 +91,15 @@ class CheckpointsGenerator:
             angle_offset = random.uniform(0.15 * sector_span, 0.85 * sector_span)  # noqa: S311 not a cryptographic purpose
             angle = sector_start + angle_offset
 
-            # Radial distance from cloud center
-            r_norm = np.clip(cls._sample_fat_tail(df=3.0) * 0.55, 0.35, 1.0)
+            # Radial distance factor from cloud center (heavy-tailed, smoothly mapped into [0.35, 1.0])
+            raw_r_sample = cls._sample_fat_tail_positive(df=3.0, scale=0.65)
+            r_norm = cls._squash_to_range(
+                x=raw_r_sample,
+                low=0.35,
+                high=1.0,
+                center=0.65,
+                steepness=1.1,
+            )
 
             # Local coordinates on rotated ellipse
             lx = r_norm * a * math.cos(angle)

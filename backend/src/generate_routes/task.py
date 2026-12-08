@@ -15,6 +15,7 @@ from src.database.query.route import save_route_variants_sync
 from src.firebase_notification import send_push_notification
 from src.generate_routes.algorithm.checkpoint_refiner import CheckpointRefiner
 from src.generate_routes.algorithm.checkpoints_generator import CheckpointsGenerator
+from src.generate_routes.algorithm.common_utils import AreaDistanceCalculator
 from src.generate_routes.algorithm.evaluator import RouteEvaluator
 from src.generate_routes.algorithm.evaluator_params import EvaluatorParams
 from src.generate_routes.algorithm.snapper import Snapper
@@ -53,6 +54,10 @@ def generate_route_task(self, payload_dict: dict):
         target_distance_meters = float(payload.target_distance)
         RADIUS_FACTOR = 0.5  # Factor to determine the radius of the area to consider for route generation
         radius_meters = target_distance_meters * RADIUS_FACTOR
+
+        # --- 0. CONFIGURE DISTANCE CALCULATOR ---
+        dist_calc = AreaDistanceCalculator.get_instance()
+        dist_calc.configure(ref_lat=center.latitude)
 
         # --- 1. LOADING GRAPH ---
         update_task_state(task_id, TaskState(state=TaskStateEnum.LOADING_GRAPH), r)
@@ -162,6 +167,7 @@ def generate_route_task(self, payload_dict: dict):
         #         body=f"Wygenerowano {len(calculated_variants)} alternatywnych propozycji treningu.",
         #     )
 
+        dist_calc.reset()  # Reset the distance calculator for future tasks
         logger.info(f"Route task {task_id} completed. Generated {len(calculated_variants)} routes.")
 
     except Exception as exc:
