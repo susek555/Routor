@@ -8,6 +8,7 @@ EXPECTED_CHECKPOINT_COUNT = 4
 
 logger = logging.getLogger(__name__)
 
+
 class CheckpointRefiner:
     @staticmethod
     def _get_edge_length(graph: Map, u: int, v: int) -> float:
@@ -84,7 +85,7 @@ class CheckpointRefiner:
         stage_subgraphs: list[Map],
         checkpoint_node_ids: list[int],
         target_distance_meters: float,
-        max_retraction_ratio: float = 0.15,
+        max_retraction_ratio: float = 0.25,
     ) -> tuple[list[int], list[Map]]:
         """Refines all intermediate transit checkpoints by collapsing spurs into forks across adjacent stages."""
         if len(checkpoint_node_ids) != EXPECTED_CHECKPOINT_COUNT or len(stage_subgraphs) != EXPECTED_CHECKPOINT_COUNT:

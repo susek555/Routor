@@ -1,6 +1,5 @@
 import logging
 
-import networkx as nx
 import redis
 
 from src.api.data.task_payload import TaskPayload
@@ -14,15 +13,16 @@ from src.api.exceptions.exceptions import GraphGenerationError
 from src.database.dto.route import CalculatedVariantDTO
 from src.database.query.route import save_route_variants_sync
 from src.firebase_notification import send_push_notification
-from src.generate_routes.algorithm.checkpoint_refiner import CheckpointRefiner
-from src.generate_routes.algorithm.checkpoints_generator import CheckpointsGenerator
 from src.generate_routes.algorithm.common_utils import AreaDistanceCalculator
-from src.generate_routes.algorithm.evaluator import RouteEvaluator
 from src.generate_routes.algorithm.evaluator_params import EvaluatorParams
+from src.generate_routes.algorithm.route_variant_generator import (
+    GraphPipelineContext,
+    RouteVariantGenerator,
+    RouteVariantGeneratorParams,
+)
 from src.generate_routes.algorithm.snapper import Snapper
-from src.generate_routes.algorithm.subgrapher import Subgrapher
-from src.generate_routes.algorithm.vns.vns_generator import VNSLoopGenerator
 from src.generate_routes.algorithm.vns.vns_params import VNSParams
+from src.generate_routes.data.generated_route_variant import GeneratedRouteVariant
 from src.generate_routes.graph_builder.graph_builder import GraphBuilder
 from src.generate_routes.graph_builder.graph_converter import GraphConverter
 from src.generate_routes.preferences.vectorizer import Vectorizer
@@ -44,8 +44,23 @@ def update_task_state(task_id: str, payload: TaskState, r: redis.Redis):
     r.publish(channel, data)
 
 
+def _to_calculated_variant_dto(variant: GeneratedRouteVariant) -> CalculatedVariantDTO:
+    # MapLibre GeoJSON coordinates standard: [longitude, latitude]
+    coordinates = [[pt.longitude, pt.latitude] for pt in variant.reconstructed_points]
+    return CalculatedVariantDTO(
+        variant_index=variant.variant_index,
+        distance_meters=int(round(variant.actual_distance_m)),
+        fitness_score=float(variant.fitness_score),
+        geojson={
+            "type": "LineString",
+            "coordinates": coordinates,
+        },
+        attributes=variant.attributes,
+    )
+
+
 @celery_app.task(bind=True, name="generate_routes.generate")
-def generate_route_task(self, payload_dict: dict):
+def generate_route_task(self, payload_dict: dict) -> None:
     payload = TaskPayload.model_validate(payload_dict)
     task_id = self.request.id
 
@@ -68,16 +83,30 @@ def generate_route_task(self, payload_dict: dict):
         if raw_graph is None or len(raw_graph.nodes) == 0:
             raise GraphGenerationError("Unable to retrieve road network for the specified location.")
 
-        # --- 2. SIMPLIFYING GRAPH ---
+        # --- 2. SIMPLIFYING GRAPH & PREPARING GENERATOR ---
         update_task_state(task_id, TaskState(state=TaskStateEnum.SIMPLIFYING_GRAPH), r)
         logger.info(f"Graph loaded with {len(raw_graph.nodes)} nodes and {len(raw_graph.edges)} edges.")
+
         converter = GraphConverter(original_map=raw_graph)
         simple_graph = converter.convert_graph_to_algorithm()
-
         snapper = Snapper(raw_map=simple_graph)
-        start_node_id, snapped_center = snapper.snap_point(center)
-        vns_params = VNSParams(target_distance=target_distance_meters)
+
+        graph_ctx = GraphPipelineContext(
+            raw_graph=raw_graph,
+            simple_graph=simple_graph,
+            converter=converter,
+            snapper=snapper,
+        )
         vectorizer = Vectorizer(params=VectorizerParams(), calc=dist_calc)
+        generator_params = RouteVariantGeneratorParams(
+            vns_params=VNSParams(target_distance=target_distance_meters),
+            evaluator_params=EvaluatorParams(),
+        )
+        variant_generator = RouteVariantGenerator(
+            graph_ctx=graph_ctx,
+            vectorizer=vectorizer,
+            params=generator_params,
+        )
 
         # --- 3. GENERATING ROUTES ---
         total_variants = 5
@@ -93,68 +122,18 @@ def generate_route_task(self, payload_dict: dict):
                 r,
             )
 
-            raw_checkpoints = CheckpointsGenerator.generate_checkpoints(center=center, radius=radius_meters)
-            snapped_pairs = snapper.snap_points(raw_checkpoints)
-
-            snapped_node_ids = [start_node_id] + [node_id for node_id, _ in snapped_pairs]
-            snapped_checkpoints = [pt for _, pt in snapped_pairs]
-            points_chain = [snapped_center] + snapped_checkpoints
-
-            stage_subgraphs = Subgrapher.extract_subgraphs(
-                map_graph=simple_graph,
-                checkpoints=points_chain,
-                checkpoint_node_ids=snapped_node_ids,
-            )
-
-            refined_node_ids, stage_subgraphs = CheckpointRefiner.refine_stage_checkpoints(
-                stage_subgraphs=stage_subgraphs,
-                checkpoint_node_ids=snapped_node_ids,
-                target_distance_meters=target_distance_meters,
-                max_retraction_ratio=0.25,
-            )
-
-            evaluator = RouteEvaluator(
-                stage_graphs=stage_subgraphs,
-                target_distance=target_distance_meters,
-                params=EvaluatorParams(),
-            )
-
-            vns_generator = VNSLoopGenerator(
-                params=vns_params,
-                checkpoints=refined_node_ids,
-                stage_graphs=stage_subgraphs,
-                evaluator=evaluator,
-            )
-
-            route_nodes, route_fitness = vns_generator.generate_route()
-            if not route_nodes:
-                logger.warning(f"Variant #{route_idx} could not find a valid loop.")
-                continue
-
-            original_node_path = converter.expand_node_path_to_original(route_nodes)
-            reconstructed_pts, actual_distance = converter.reconstruct_geometry_from_original_nodes(original_node_path)
-
-            route_attributes = vectorizer.vectorize(
-                original_node_path=original_node_path,
-                raw_graph=raw_graph,
+            variant = variant_generator.generate(
+                variant_index=route_idx,
+                center=center,
+                checkpoint_radius_m=radius_meters,
                 target_distance_m=target_distance_meters,
             )
 
-            # MapLibre GeoJSON coordinates standard: [longitude, latitude]
-            coordinates = [[pt.longitude, pt.latitude] for pt in reconstructed_pts]
+            if variant is None:
+                logger.warning(f"Variant #{route_idx} could not find a valid loop.")
+                continue
 
-            calculated_variants.append(
-                CalculatedVariantDTO(
-                    variant_index=route_idx,
-                    distance_meters=int(round(actual_distance)),
-                    fitness_score=float(route_fitness),
-                    geojson={
-                        "type": "LineString",
-                        "coordinates": coordinates,
-                    },
-                    attributes=route_attributes,
-                )
-            )
+            calculated_variants.append(_to_calculated_variant_dto(variant))
 
         if not calculated_variants:
             raise RuntimeError("Failed to generate any valid route variant for given parameters.")
