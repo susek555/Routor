@@ -2,22 +2,20 @@ from dataclasses import dataclass, field
 
 import numpy as np
 
-FEATURE_NAMES: tuple[str, ...] = (
+FEATURE_NAMES = [
     "dist_err_rel",
     "share_path_track",
     "share_quiet_street",
     "share_road",
     "share_steps",
     "elevation_gain_per_km",
-    "abs_grade_mean",
     "max_grade_abs",
     "turn_rad_per_km",
     "overlap_ratio",
     "mean_node_degree",
-    "hw_changes_per_km",
     "loop_area_per_km",
     "loop_compactness",
-)
+]
 
 
 @dataclass
@@ -30,12 +28,10 @@ class RouteAttributes:
     share_road: float = 0.0
     share_steps: float = 0.0
     elevation_gain_per_km: float = 0.0
-    abs_grade_mean: float = 0.0
     max_grade_abs: float = 0.0
     turn_rad_per_km: float = 0.0
     overlap_ratio: float = 0.0
     mean_node_degree: float = 0.0
-    hw_changes_per_km: float = 0.0
     loop_area_per_km: float = 0.0
     loop_compactness: float = 0.0
 

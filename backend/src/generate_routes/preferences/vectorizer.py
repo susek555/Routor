@@ -58,7 +58,7 @@ class Vectorizer:
         safe_dist_km = max(total_len_m / self.params.meters_per_km, self.params.eps)
         target_m = target_distance_m if target_distance_m and target_distance_m > 0.0 else total_len_m
 
-        elev_gain_m, abs_grade_mean, max_grade_abs = self._compute_windowed_slope_stats(accum["dist_elev_samples"])
+        elev_gain_m, max_grade_abs = self._compute_windowed_slope_stats(accum["dist_elev_samples"])
         turn_rad_per_km, overlap_ratio = self._compute_turn_and_overlap_raw(
             raw_steps=raw_steps,
             raw_graph=raw_graph,
@@ -77,12 +77,10 @@ class Vectorizer:
             "share_road": accum["len_road"] / safe_len_m,
             "share_steps": accum["len_steps"] / safe_len_m,
             "elevation_gain_per_km": elev_gain_m / safe_dist_km,
-            "abs_grade_mean": abs_grade_mean,
             "max_grade_abs": max_grade_abs,
             "turn_rad_per_km": turn_rad_per_km,
             "overlap_ratio": overlap_ratio,
             "mean_node_degree": mean_deg,
-            "hw_changes_per_km": accum["hw_changes"] / safe_dist_km,
             "loop_area_per_km": loop_area_km2 / safe_dist_km,
             "loop_compactness": (4.0 * math.pi * loop_area_m2) / max(total_len_m * total_len_m, 1.0),
         }
@@ -108,8 +106,6 @@ class Vectorizer:
             "len_quiet": 0.0,
             "len_road": 0.0,
             "len_steps": 0.0,
-            "hw_changes": 0,
-            "prev_hw": None,
             "node_degrees": [],
             "xy_points": xy_points,
             "dist_elev_samples": dist_elev_samples,
@@ -138,9 +134,6 @@ class Vectorizer:
 
         hw = self._normalize_hw(edge_attrs.get("highway"))
         self._add_highway_length(state, hw, edge_len)
-        if state["prev_hw"] is not None and hw != state["prev_hw"]:
-            state["hw_changes"] += 1
-        state["prev_hw"] = hw
 
         elev_v = self._node_to_elev(raw_graph, v)
         if elev_v is not None:
@@ -201,9 +194,9 @@ class Vectorizer:
                 result.append((su, sv, sd))
         return result
 
-    def _compute_windowed_slope_stats(self, samples_dist_elev: list[tuple[float, float]]) -> tuple[float, float, float]:
+    def _compute_windowed_slope_stats(self, samples_dist_elev: list[tuple[float, float]]) -> tuple[float, float]:
         if len(samples_dist_elev) < 2:
-            return 0.0, 0.0, 0.0
+            return 0.0, 0.0
 
         elevs = np.array([e for _, e in samples_dist_elev], dtype=np.float64)
         dists = np.array([d for d, _ in samples_dist_elev], dtype=np.float64)
@@ -230,10 +223,10 @@ class Vectorizer:
         if not window_grades or weighted_len_sum <= self.params.eps:
             total_len = max(float(dists[-1] - dists[0]), 1.0)
             fallback_grade = abs(float(smooth_elev[-1] - smooth_elev[0])) / total_len
-            return elevation_gain_m, fallback_grade, fallback_grade
+            return elevation_gain_m, fallback_grade
 
         p_grade = float(np.percentile(np.asarray(window_grades, dtype=np.float64), self.params.slope_percentile))
-        return elevation_gain_m, float(weighted_grade_sum / weighted_len_sum), p_grade
+        return elevation_gain_m, p_grade
 
     def _compute_turn_and_overlap_raw(
         self,

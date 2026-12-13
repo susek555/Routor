@@ -1,0 +1,62 @@
+{
+  "dist_err_rel": {
+    "p_low": 0.0006247788121645056,
+    "p_high": 0.4443551092104728,
+    "log1p": true
+  },
+  "share_path_track": {
+    "p_low": 0.0,
+    "p_high": 0.8720245436689438,
+    "log1p": false
+  },
+  "share_quiet_street": {
+    "p_low": 0.0,
+    "p_high": 0.6299823821124055,
+    "log1p": false
+  },
+  "share_road": {
+    "p_low": 0.0,
+    "p_high": 0.888638158582783,
+    "log1p": false
+  },
+  "share_steps": {
+    "p_low": 0.0,
+    "p_high": 0.021986188662436203,
+    "log1p": true
+  },
+  "elevation_gain_per_km": {
+    "p_low": 1.7765629461865817,
+    "p_high": 3.9987982733952885,
+    "log1p": true
+  },
+  "max_grade_abs": {
+    "p_low": 0.041154859557585306,
+    "p_high": 0.2890891127301763,
+    "log1p": true
+  },
+  "turn_rad_per_km": {
+    "p_low": 2.685084512216047,
+    "p_high": 35.8479344912985,
+    "log1p": false
+  },
+  "overlap_ratio": {
+    "p_low": 0.0,
+    "p_high": 0.13786819418646076,
+    "log1p": true
+  },
+  "mean_node_degree": {
+    "p_low": 2.1086818181818185,
+    "p_high": 2.8545571245186134,
+    "log1p": false
+  },
+  "loop_area_per_km": {
+    "p_low": 0.011212631846750004,
+    "p_high": 0.586592551437328,
+    "log1p": true
+  },
+  "loop_compactness": {
+    "p_low": 0.02786856688304184,
+    "p_high": 0.6554713095771073,
+    "log1p": false
+  }
+}

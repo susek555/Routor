@@ -6,7 +6,6 @@ def _default_norm_caps() -> dict[str, float]:
     return {
         "dist_err_rel": 0.50,
         "elevation_gain_per_km": 80.0,
-        "abs_grade_mean": 0.10,
         "max_grade_abs": 0.15,
         "turn_rad_per_km": 12.0,
         "overlap_ratio": 0.25,
