@@ -126,3 +126,10 @@ class AreaDistanceCalculator:
         dy = (points_latlon[:, 0] - target_latlon[0]) * self.lat_scale
         dx = (points_latlon[:, 1] - target_latlon[1]) * self.lon_scale
         return np.hypot(dx, dy)
+
+    def reset(self) -> None:
+        """Clears task-specific configuration so the next task reconfigures cleanly."""
+        self._configured = False
+        self.ref_lat = 0.0
+        self.lat_scale = LAT_METERS_PER_DEG
+        self.lon_scale = LAT_METERS_PER_DEG

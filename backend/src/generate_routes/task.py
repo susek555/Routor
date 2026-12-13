@@ -1,5 +1,6 @@
 import logging
 
+import networkx as nx
 import redis
 
 from src.api.data.task_payload import TaskPayload
@@ -24,6 +25,8 @@ from src.generate_routes.algorithm.vns.vns_generator import VNSLoopGenerator
 from src.generate_routes.algorithm.vns.vns_params import VNSParams
 from src.generate_routes.graph_builder.graph_builder import GraphBuilder
 from src.generate_routes.graph_builder.graph_converter import GraphConverter
+from src.generate_routes.preferences.vectorizer import Vectorizer
+from src.generate_routes.preferences.vectorizer_params import VectorizerParams
 from src.generate_routes.worker_app import REDIS_URL, celery_app, ws_channel_prefix, ws_state_key_prefix
 
 logger = logging.getLogger(__name__)
@@ -48,6 +51,7 @@ def generate_route_task(self, payload_dict: dict):
 
     logger.info(f"Starting route generation task with ID {task_id} for user {payload.user_id}...")
     r = redis.Redis.from_url(REDIS_URL)
+    dist_calc = AreaDistanceCalculator.get_instance()
 
     try:
         center = payload.center
@@ -56,7 +60,6 @@ def generate_route_task(self, payload_dict: dict):
         radius_meters = target_distance_meters * RADIUS_FACTOR
 
         # --- 0. CONFIGURE DISTANCE CALCULATOR ---
-        dist_calc = AreaDistanceCalculator.get_instance()
         dist_calc.configure(ref_lat=center.latitude)
 
         # --- 1. LOADING GRAPH ---
@@ -74,6 +77,7 @@ def generate_route_task(self, payload_dict: dict):
         snapper = Snapper(raw_map=simple_graph)
         start_node_id, snapped_center = snapper.snap_point(center)
         vns_params = VNSParams(target_distance=target_distance_meters)
+        vectorizer = Vectorizer(params=VectorizerParams(), calc=dist_calc)
 
         # --- 3. GENERATING ROUTES ---
         total_variants = 5
@@ -127,8 +131,14 @@ def generate_route_task(self, payload_dict: dict):
                 logger.warning(f"Variant #{route_idx} could not find a valid loop.")
                 continue
 
-            # Reconstruct the route geometry from node IDs and calculate the actual distance
-            reconstructed_pts, actual_distance = converter.reconstruct_route_from_node_ids(route_nodes)
+            original_node_path = converter.expand_node_path_to_original(route_nodes)
+            reconstructed_pts, actual_distance = converter.reconstruct_geometry_from_original_nodes(original_node_path)
+
+            route_attributes = vectorizer.vectorize(
+                original_node_path=original_node_path,
+                raw_graph=raw_graph,
+                target_distance_m=target_distance_meters,
+            )
 
             # MapLibre GeoJSON coordinates standard: [longitude, latitude]
             coordinates = [[pt.longitude, pt.latitude] for pt in reconstructed_pts]
@@ -142,13 +152,14 @@ def generate_route_task(self, payload_dict: dict):
                         "type": "LineString",
                         "coordinates": coordinates,
                     },
+                    attributes=route_attributes,
                 )
             )
 
         if not calculated_variants:
             raise RuntimeError("Failed to generate any valid route variant for given parameters.")
 
-        # --- 4. SAVE TO DATABASE ---
+        # --- 4 & 5. SAVE TO DATABASE (with attributes) ---
         save_route_variants_sync(
             task_id=task_id,
             user_id=payload.user_id,
@@ -156,10 +167,10 @@ def generate_route_task(self, payload_dict: dict):
         )
         logger.info(f"Saved {len(calculated_variants)} route variants to the database for task {task_id}.")
 
-        # --- 5. TASK FINISHED ---
+        # --- 6. TASK FINISHED ---
         update_task_state(task_id, TaskState(state=TaskStateEnum.COMPLETED), r)
 
-        # --- 6. PUSH NOTIFICATION (FIREBASE) ---
+        # --- 7. PUSH NOTIFICATION (FIREBASE) ---
         # if payload.fcm_token:
         #     send_push_notification(
         #         fcm_token=payload.fcm_token,
@@ -167,7 +178,6 @@ def generate_route_task(self, payload_dict: dict):
         #         body=f"Wygenerowano {len(calculated_variants)} alternatywnych propozycji treningu.",
         #     )
 
-        dist_calc.reset()  # Reset the distance calculator for future tasks
         logger.info(f"Route task {task_id} completed. Generated {len(calculated_variants)} routes.")
 
     except Exception as exc:
@@ -183,3 +193,5 @@ def generate_route_task(self, payload_dict: dict):
             r,
         )
         raise exc
+    finally:
+        dist_calc.reset()

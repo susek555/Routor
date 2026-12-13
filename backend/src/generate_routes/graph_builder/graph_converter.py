@@ -196,65 +196,60 @@ class GraphConverter:
         largest_component_nodes = max(nx.weakly_connected_components(graph), key=len)
         return graph.subgraph(largest_component_nodes).copy()
 
-    def reconstruct_route_from_node_ids(
-        self, simplified_node_path: list[int]
-    ) -> tuple[list[GeoPoint], int]:
-        """Reconstructs high-fidelity map geometry and calculates total route distance in O(K) time.
-
-        1. Expands macro-edges into the full sequence of original graph node IDs.
-        2. Retrieves the exact LineString geometry and sums edge lengths directly from original_map.
-
-        Returns:
-            tuple[list[GeoPoint], int]: A tuple containing the list of coordinates and the total length in meters.
-        """
+    def expand_node_path_to_original(self, simplified_node_path: list[int]) -> list[int]:
+        """Expands a node path (from simplified_map or original_map) into original_map node IDs."""
         if len(simplified_node_path) < self.MIN_NODE_CHAIN_TO_PRESERVE:
-            points = [
-                GeoPoint(
-                    latitude=self.original_map.nodes[node_id]["y"],
-                    longitude=self.original_map.nodes[node_id]["x"],
-                )
-                for node_id in simplified_node_path
-            ]
-            return points, 0.0
+            return [nid for nid in simplified_node_path if nid in self.original_map.nodes]
 
-        graph_to_lookup = (
-            self.simplified_map
-            if self.simplified_map is not None
-            else self.original_map
-        )
+        graph_to_lookup = self.simplified_map if self.simplified_map is not None else self.original_map
 
-        # Step 1: Expand simplified edges into the complete chain of original nodes
         full_node_chain: list[int] = []
-        for segment_start, segment_end in zip(
-            simplified_node_path[:-1], simplified_node_path[1:], strict=False
-        ):
-            macro_edge_variants = graph_to_lookup.get_edge_data(
-                segment_start, segment_end
-            )
-            if not macro_edge_variants:
+        for segment_start, segment_end in zip(simplified_node_path[:-1], simplified_node_path[1:], strict=False):
+            macro_edge_variants = graph_to_lookup.get_edge_data(segment_start, segment_end)
+            if macro_edge_variants:
+                shortest_macro_variant = min(
+                    macro_edge_variants.values(),
+                    key=lambda edge: edge.get("length", 0.0),
+                )
+                intermediate_nodes = shortest_macro_variant.get("path_nodes", [segment_start, segment_end])
+            elif segment_start in self.original_map.nodes and segment_end in self.original_map.nodes:
+                try:
+                    intermediate_nodes = nx.shortest_path(
+                        self.original_map, segment_start, segment_end, weight="length"
+                    )
+                except nx.NetworkXNoPath:
+                    intermediate_nodes = [segment_start, segment_end]
+            else:
                 continue
-
-            shortest_macro_variant = min(
-                macro_edge_variants.values(),
-                key=lambda edge: edge.get("length", 0.0),
-            )
-            intermediate_nodes = shortest_macro_variant.get(
-                "path_nodes", [segment_start, segment_end]
-            )
 
             if not full_node_chain:
                 full_node_chain.extend(intermediate_nodes)
-            else:
+            elif intermediate_nodes and full_node_chain[-1] == intermediate_nodes[0]:
                 full_node_chain.extend(intermediate_nodes[1:])
+            else:
+                full_node_chain.extend(intermediate_nodes)
 
-        # Step 2: Fetch exact road bend geometry and accumulate lengths from original graph edges
+        return full_node_chain
+
+    def reconstruct_geometry_from_original_nodes(self, original_node_path: list[int]) -> tuple[list[GeoPoint], int]:
+        """Builds GeoPoint list and total route distance (m) from original_map node IDs."""
+        original_graph = self.original_map
+        valid_nodes = [nid for nid in original_node_path if nid in original_graph.nodes]
+
+        if len(valid_nodes) < self.MIN_NODE_CHAIN_TO_PRESERVE:
+            points = [
+                GeoPoint(
+                    latitude=original_graph.nodes[node_id]["y"],
+                    longitude=original_graph.nodes[node_id]["x"],
+                )
+                for node_id in valid_nodes
+            ]
+            return points, 0
+
         full_coordinates: list[tuple[float, float]] = []
         total_distance_meters = 0.0
-        original_graph = self.original_map
 
-        for step_start, step_end in zip(
-            full_node_chain[:-1], full_node_chain[1:], strict=False
-        ):
+        for step_start, step_end in zip(valid_nodes[:-1], valid_nodes[1:], strict=False):
             edge_data_variants = original_graph.get_edge_data(step_start, step_end)
             if not edge_data_variants:
                 segment_points = [
@@ -272,7 +267,6 @@ class GraphConverter:
                     edge_data_variants.values(),
                     key=lambda edge: edge.get("length", 0.0),
                 )
-                # Accumulate accurate segment length stored in OSM attributes
                 total_distance_meters += shortest_original_edge.get("length", 0.0)
 
                 geometry = shortest_original_edge.get("geometry")
@@ -295,7 +289,5 @@ class GraphConverter:
             else:
                 full_coordinates.extend(segment_points[1:])
 
-        geopoints = [
-            GeoPoint(latitude=lat, longitude=lon) for lat, lon in full_coordinates
-        ]
+        geopoints = [GeoPoint(latitude=lat, longitude=lon) for lat, lon in full_coordinates]
         return geopoints, int(total_distance_meters)
