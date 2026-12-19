@@ -68,31 +68,31 @@ def normalize_to_01(
 
 def main() -> None:
     parser = argparse.ArgumentParser(
-        description="Normalizuje 12 cech trasy w CSV do przedziału [0.0, 1.0] z zadanym marginesem kwantylowym."
+        description="Normalize 12 route features in CSV to the interval [0.0, 1.0] with a specified quantile margin."
     )
-    parser.add_argument("input_csv", type=Path, help="Wejściowy plik CSV z surowymi cechami")
+    parser.add_argument("input_csv", type=Path, help="Input CSV file with raw features")
     parser.add_argument(
         "-o",
         "--output",
         type=Path,
         default=Path("route_feature_vectors_2.csv"),
-        help="Wyjściowy plik CSV ze znormalizowanymi cechami",
+        help="Output CSV file with normalized features",
     )
     parser.add_argument(
         "--bounds-out",
         type=Path,
         default=Path("normalization_bounds_12f.json"),
-        help="Ścieżka do zapisu parametrów normalizacji (JSON)",
+        help="Path to save normalization parameters (JSON)",
     )
-    parser.add_argument("--q-low", type=float, default=1.0, help="Dolny percentyl (np. 0.0 lub 1.0)")
-    parser.add_argument("--q-high", type=float, default=99.0, help="Górny percentyl (np. 100.0 lub 99.0)")
-    parser.add_argument("--no-clip", action="store_true", help="Nie przycinaj wartości do [0.0, 1.0]")
+    parser.add_argument("--q-low", type=float, default=1.0, help="Lower quantile (e.g., 0.0 or 1.0)")
+    parser.add_argument("--q-high", type=float, default=99.0, help="Upper quantile (e.g., 100.0 or 99.0)")
+    parser.add_argument("--no-clip", action="store_true", help="Do not clip values to [0.0, 1.0]")
     args = parser.parse_args()
 
     df = pd.read_csv(args.input_csv)
     feature_cols = [c for c in df.columns if c not in META_COLS]
     if len(feature_cols) != 12:
-        raise ValueError(f"Oczekiwano 12 cech, znaleziono {len(feature_cols)}: {feature_cols}")
+        raise ValueError(f"Expected 12 features, found {len(feature_cols)}: {feature_cols}")
 
     bounds = fit_bounds(df, feature_cols, q_low=args.q_low, q_high=args.q_high)
     df_norm = normalize_to_01(df, feature_cols, bounds, clip=not args.no_clip)
@@ -100,7 +100,7 @@ def main() -> None:
     df_norm.to_csv(args.output, index=False)
     args.bounds_out.write_text(json.dumps(bounds, indent=2), encoding="utf-8")
 
-    print(f"Zapisano {len(df_norm)} wierszy do {args.output} (percentyle P{args.q_low}-P{args.q_high})")
+    print(f"Saved {len(df_norm)} rows to {args.output} (quantiles P{args.q_low}-P{args.q_high})")
 
 
 if __name__ == "__main__":

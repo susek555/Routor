@@ -14,8 +14,8 @@ def plot_correlation_matrices(
     fig, axes = plt.subplots(1, 2, figsize=(22, 8.5), gridspec_kw={"wspace": 0.14})
 
     for ax, mat, title in [
-        (axes[0], corr_pearson, f"Macierz korelacji Pearsona ({len(features)} cech, N={len(df)})"),
-        (axes[1], corr_spearman, f"Macierz korelacji Spearmana ({len(features)} cech, N={len(df)})"),
+        (axes[0], corr_pearson, f"Pearson Correlation Matrix ({len(features)} features, N={len(df)})"),
+        (axes[1], corr_spearman, f"Spearman Correlation Matrix ({len(features)} features, N={len(df)})"),
     ]:
         im = ax.imshow(mat.values, cmap="coolwarm", vmin=-1.0, vmax=1.0, aspect="auto")
         ax.set_xticks(range(len(features)))
@@ -42,7 +42,7 @@ def plot_correlation_matrices(
     fig.subplots_adjust(left=0.09, right=0.91, top=0.92, bottom=0.18, wspace=0.14)
     cbar_ax = fig.add_axes([0.925, 0.22, 0.015, 0.65])
     cbar = fig.colorbar(im, cax=cbar_ax)
-    cbar.set_label("Współczynnik korelacji", fontsize=9.5)
+    cbar.set_label("Correlation Coefficient", fontsize=9.5)
 
     plt.savefig(output_path, dpi=150)
     plt.close(fig)

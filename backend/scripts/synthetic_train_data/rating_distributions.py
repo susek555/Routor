@@ -20,7 +20,7 @@ ARCHETYPES = [
 def plot_rating_distributions(
     ratings_csv: Path,
     output_png: Path,
-    title: str = "Rozklad ocen (1-5) dla 9 archetypow",
+    title: str = "Distribution of ratings (1-5) for 9 archetypes",
 ) -> None:
     df = pd.read_csv(ratings_csv)
     arch_cols = [c for c in ARCHETYPES if c in df.columns]

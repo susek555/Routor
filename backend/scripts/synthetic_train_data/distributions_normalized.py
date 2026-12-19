@@ -45,7 +45,7 @@ def plot_global_distributions(
         axes_flat[idx].axis("off")
 
     plt.suptitle(
-        f"Rozkłady {n_feats} cech w całym zbiorze (N = {len(df)})",
+        f"Distributions of {n_feats} features in the entire dataset (N = {len(df)})",
         fontsize=14,
         fontweight="bold",
     )
@@ -107,7 +107,7 @@ def plot_by_location_boxplots(
         axes_flat[idx].axis("off")
 
     plt.suptitle(
-        f"Rozkład cech po lokalizacjach (posortowane wg mediany {order_col})",
+        f"Distributions of features by locations (sorted by median {order_col})",
         fontsize=13.5,
         fontweight="bold",
     )

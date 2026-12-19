@@ -45,7 +45,7 @@ def plot_global_distributions(
         axes_flat[idx].axis("off")
 
     plt.suptitle(
-        f"Rozkłady {n_feats} cech w całym zbiorze (N = {len(df)})",
+        f"Distribution of {n_feats} features in the entire dataset (N = {len(df)})",
         fontsize=14,
         fontweight="bold",
     )
@@ -107,7 +107,7 @@ def plot_by_location_boxplots(
         axes_flat[idx].axis("off")
 
     plt.suptitle(
-        f"Rozkład cech po lokalizacjach (posortowane wg mediany {order_col})",
+        f"Distribution of features by locations (sorted by median {order_col})",
         fontsize=13.5,
         fontweight="bold",
     )
@@ -117,7 +117,7 @@ def plot_by_location_boxplots(
 
 
 if __name__ == "__main__":
-    csv_path = Path("route_feature_vectors.csv")
+    csv_path = Path("output/route_feature_vectors.csv")
     df = pd.read_csv(csv_path)
 
     meta_cols = {
@@ -133,13 +133,13 @@ if __name__ == "__main__":
     plot_global_distributions(
         df=df,
         features=feature_cols,
-        output_path=Path("global_distributions.png"),
+        output_path=Path("output/global_distributions.png"),
         bins=25,
     )
     plot_by_location_boxplots(
         df=df,
         features=feature_cols,
-        output_path=Path("by_location_boxplots.png"),
+        output_path=Path("output/by_location_boxplots.png"),
         location_col="location_name",
         sort_by_feature="elevation_gain_per_km",
     )
