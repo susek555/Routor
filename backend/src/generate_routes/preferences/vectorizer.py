@@ -7,7 +7,7 @@ import numpy as np
 
 from src.generate_routes.algorithm.common_utils import AreaDistanceCalculator, get_heading_rad
 from src.generate_routes.data.map import Map
-from src.generate_routes.data.route_attributes import RouteAttributes
+from src.generate_routes.data.route_attributes import RouteAttributes, RouteFeature
 from src.generate_routes.preferences.vectorizer_params import VectorizerParams
 
 logger = logging.getLogger(__name__)
@@ -70,20 +70,21 @@ class Vectorizer:
         degrees = accum["node_degrees"]
         mean_deg = float(np.mean(degrees)) if degrees else 0.0
 
-        return {
-            "dist_err_rel": abs(total_len_m - target_m) / max(target_m, 1.0),
-            "share_path_track": accum["len_path_track"] / safe_len_m,
-            "share_quiet_street": accum["len_quiet"] / safe_len_m,
-            "share_road": accum["len_road"] / safe_len_m,
-            "share_steps": accum["len_steps"] / safe_len_m,
-            "elevation_gain_per_km": elev_gain_m / safe_dist_km,
-            "max_grade_abs": max_grade_abs,
-            "turn_rad_per_km": turn_rad_per_km,
-            "overlap_ratio": overlap_ratio,
-            "mean_node_degree": mean_deg,
-            "loop_area_per_km": loop_area_km2 / safe_dist_km,
-            "loop_compactness": (4.0 * math.pi * loop_area_m2) / max(total_len_m * total_len_m, 1.0),
+        metrics = {
+            RouteFeature.DIST_ERR_REL: abs(total_len_m - target_m) / max(target_m, 1.0),
+            RouteFeature.SHARE_PATH_TRACK: accum["len_path_track"] / safe_len_m,
+            RouteFeature.SHARE_QUIET_STREET: accum["len_quiet"] / safe_len_m,
+            RouteFeature.SHARE_ROAD: accum["len_road"] / safe_len_m,
+            RouteFeature.SHARE_STEPS: accum["len_steps"] / safe_len_m,
+            RouteFeature.ELEVATION_GAIN_PER_KM: elev_gain_m / safe_dist_km,
+            RouteFeature.MAX_GRADE_ABS: max_grade_abs,
+            RouteFeature.TURN_RAD_PER_KM: turn_rad_per_km,
+            RouteFeature.OVERLAP_RATIO: overlap_ratio,
+            RouteFeature.MEAN_NODE_DEGREE: mean_deg,
+            RouteFeature.LOOP_AREA_PER_KM: loop_area_km2 / safe_dist_km,
+            RouteFeature.LOOP_COMPACTNESS: (4.0 * math.pi * loop_area_m2) / max(total_len_m * total_len_m, 1.0),
         }
+        return {feature.value: float(value) for feature, value in metrics.items()}
 
     def _accumulate_step_stats(
         self,

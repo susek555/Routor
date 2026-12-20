@@ -44,7 +44,10 @@ def update_task_state(task_id: str, payload: TaskState, r: redis.Redis):
     r.publish(channel, data)
 
 
-def _to_calculated_variant_dto(variant: GeneratedRouteVariant) -> CalculatedVariantDTO:
+def _to_calculated_variant_dto(
+    variant: GeneratedRouteVariant,
+    preferences_score: float,
+) -> CalculatedVariantDTO:
     # MapLibre GeoJSON coordinates standard: [longitude, latitude]
     coordinates = [[pt.longitude, pt.latitude] for pt in variant.reconstructed_points]
     return CalculatedVariantDTO(
@@ -55,7 +58,8 @@ def _to_calculated_variant_dto(variant: GeneratedRouteVariant) -> CalculatedVari
             "type": "LineString",
             "coordinates": coordinates,
         },
-        attributes=variant.attributes,
+        features=variant.attributes.to_feature_dict(),
+        preferences_score=float(preferences_score),
     )
 
 

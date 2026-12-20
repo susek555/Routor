@@ -31,7 +31,9 @@ CREATE TABLE IF NOT EXISTS route_variants (
     variant_index SMALLINT NOT NULL,
     distance_meters INTEGER NOT NULL,
     fitness_score DOUBLE PRECISION NOT NULL,
+    preferences_score DOUBLE PRECISION NOT NULL,
     geojson JSONB NOT NULL,
+    features JSONB NOT NULL,
     created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
     expires_at TIMESTAMPTZ NOT NULL
 );
@@ -45,6 +47,7 @@ CREATE INDEX IF NOT EXISTS ix_route_variants_expires_at ON route_variants (expir
 CREATE TABLE IF NOT EXISTS route_ratings (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     user_id UUID REFERENCES users(id) ON DELETE SET NULL,
+    seq_num BIGINT NULL,
     rating SMALLINT NULL,
     was_completed BOOLEAN NOT NULL DEFAULT FALSE,
     features JSONB NOT NULL,

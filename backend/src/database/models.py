@@ -3,6 +3,7 @@ from datetime import datetime
 from typing import Any
 
 from sqlalchemy import (
+    BigInteger,
     Boolean,
     DateTime,
     Float,
@@ -129,6 +130,9 @@ class RouteVariant(Base):
 
 class RouteRating(Base):
     __tablename__ = "route_ratings"
+    __table_args__ = (
+        Index("ix_route_ratings_user_seq", "user_id", "seq_num"),
+    )
 
     id: Mapped[uuid.UUID] = mapped_column(
         UUID(as_uuid=True),
@@ -140,6 +144,7 @@ class RouteRating(Base):
         nullable=True,
         index=True,
     )
+    seq_num: Mapped[int | None] = mapped_column(BigInteger, nullable=True)
     rating: Mapped[int | None] = mapped_column(SmallInteger, nullable=True)
     was_completed: Mapped[bool] = mapped_column(
         Boolean,

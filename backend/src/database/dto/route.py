@@ -8,3 +8,5 @@ class CalculatedVariantDTO(BaseModel):
     distance_meters: int
     fitness_score: float
     geojson: dict[str, Any]
+    features: dict[str, float]
+    preferences_score: float
