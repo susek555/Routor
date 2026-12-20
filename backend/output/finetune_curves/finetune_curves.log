@@ -1,0 +1,519 @@
+2026-12-20 21:43:32 | INFO | Running multi-seed fine-tuning curves | seeds=(42, 43, 44, 45, 46) | shots=(0, 3, 6, 10, 15, 20, 25, 30, 40, 50)
+2026-12-20 21:44:41 | INFO | Running multi-seed fine-tuning curves | seeds=(42, 43, 44, 45, 46) | shots=(0, 3, 6, 10, 15, 20, 25, 30, 40, 50)
+2026-12-20 21:45:07 | INFO | Running multi-seed fine-tuning curves | seeds=(42, 43, 44, 45, 46) | shots=(0, 3, 6, 10, 15, 20, 25, 30, 40, 50)
+2026-12-20 21:45:07 | INFO | seed=42 | arch=chaos_sloppy_loop | rmse@0=1.9966 -> rmse@50=1.6586
+2026-12-20 21:45:07 | INFO | seed=42 | arch=flat_cruiser | rmse@0=1.2293 -> rmse@50=1.1960
+2026-12-20 21:45:07 | INFO | seed=42 | arch=hill_climber | rmse@0=1.1467 -> rmse@50=1.0686
+2026-12-20 21:45:08 | INFO | seed=42 | arch=quiet_neighborhood | rmse@0=1.1757 -> rmse@50=1.1216
+2026-12-20 21:45:08 | INFO | seed=42 | arch=road_asphalt | rmse@0=1.3572 -> rmse@50=1.3014
+2026-12-20 21:45:08 | INFO | seed=42 | arch=straight_flow | rmse@0=1.5131 -> rmse@50=1.4030
+2026-12-20 21:45:08 | INFO | seed=42 | arch=trail_nature | rmse@0=1.2030 -> rmse@50=1.2395
+2026-12-20 21:45:08 | INFO | seed=42 | arch=twisty_technical | rmse@0=1.1001 -> rmse@50=1.1129
+2026-12-20 21:45:08 | INFO | seed=42 | arch=urban_grid_explorer | rmse@0=1.2724 -> rmse@50=1.2549
+2026-12-20 21:45:09 | INFO | seed=43 | arch=chaos_sloppy_loop | rmse@0=1.9966 -> rmse@50=1.6726
+2026-12-20 21:45:09 | INFO | seed=43 | arch=flat_cruiser | rmse@0=1.2293 -> rmse@50=1.1900
+2026-12-20 21:45:09 | INFO | seed=43 | arch=hill_climber | rmse@0=1.1467 -> rmse@50=1.0749
+2026-12-20 21:45:09 | INFO | seed=43 | arch=quiet_neighborhood | rmse@0=1.1757 -> rmse@50=1.1466
+2026-12-20 21:45:09 | INFO | seed=43 | arch=road_asphalt | rmse@0=1.3572 -> rmse@50=1.3204
+2026-12-20 21:45:10 | INFO | seed=43 | arch=straight_flow | rmse@0=1.5131 -> rmse@50=1.4920
+2026-12-20 21:45:10 | INFO | seed=43 | arch=trail_nature | rmse@0=1.2030 -> rmse@50=1.2240
+2026-12-20 21:45:10 | INFO | seed=43 | arch=twisty_technical | rmse@0=1.1001 -> rmse@50=1.1132
+2026-12-20 21:45:10 | INFO | seed=43 | arch=urban_grid_explorer | rmse@0=1.2724 -> rmse@50=1.2523
+2026-12-20 21:45:10 | INFO | seed=44 | arch=chaos_sloppy_loop | rmse@0=1.9966 -> rmse@50=1.6495
+2026-12-20 21:45:11 | INFO | seed=44 | arch=flat_cruiser | rmse@0=1.2293 -> rmse@50=1.2203
+2026-12-20 21:45:11 | INFO | seed=44 | arch=hill_climber | rmse@0=1.1467 -> rmse@50=1.0666
+2026-12-20 21:45:11 | INFO | seed=44 | arch=quiet_neighborhood | rmse@0=1.1757 -> rmse@50=1.1182
+2026-12-20 21:45:11 | INFO | seed=44 | arch=road_asphalt | rmse@0=1.3572 -> rmse@50=1.3892
+2026-12-20 21:45:11 | INFO | seed=44 | arch=straight_flow | rmse@0=1.5131 -> rmse@50=1.4816
+2026-12-20 21:45:11 | INFO | seed=44 | arch=trail_nature | rmse@0=1.2030 -> rmse@50=1.2044
+2026-12-20 21:45:12 | INFO | seed=44 | arch=twisty_technical | rmse@0=1.1001 -> rmse@50=1.0664
+2026-12-20 21:45:12 | INFO | seed=44 | arch=urban_grid_explorer | rmse@0=1.2724 -> rmse@50=1.2803
+2026-12-20 21:45:12 | INFO | seed=45 | arch=chaos_sloppy_loop | rmse@0=1.9966 -> rmse@50=1.6723
+2026-12-20 21:45:12 | INFO | seed=45 | arch=flat_cruiser | rmse@0=1.2293 -> rmse@50=1.1750
+2026-12-20 21:45:12 | INFO | seed=45 | arch=hill_climber | rmse@0=1.1467 -> rmse@50=1.0742
+2026-12-20 21:45:12 | INFO | seed=45 | arch=quiet_neighborhood | rmse@0=1.1757 -> rmse@50=1.1339
+2026-12-20 21:45:13 | INFO | seed=45 | arch=road_asphalt | rmse@0=1.3572 -> rmse@50=1.3039
+2026-12-20 21:45:13 | INFO | seed=45 | arch=straight_flow | rmse@0=1.5131 -> rmse@50=1.4084
+2026-12-20 21:45:13 | INFO | seed=45 | arch=trail_nature | rmse@0=1.2030 -> rmse@50=1.1735
+2026-12-20 21:45:13 | INFO | seed=45 | arch=twisty_technical | rmse@0=1.1001 -> rmse@50=1.0654
+2026-12-20 21:45:13 | INFO | seed=45 | arch=urban_grid_explorer | rmse@0=1.2724 -> rmse@50=1.2520
+2026-12-20 21:45:13 | INFO | seed=46 | arch=chaos_sloppy_loop | rmse@0=1.9966 -> rmse@50=1.6558
+2026-12-20 21:45:14 | INFO | seed=46 | arch=flat_cruiser | rmse@0=1.2293 -> rmse@50=1.1745
+2026-12-20 21:45:14 | INFO | seed=46 | arch=hill_climber | rmse@0=1.1467 -> rmse@50=1.0893
+2026-12-20 21:45:14 | INFO | seed=46 | arch=quiet_neighborhood | rmse@0=1.1757 -> rmse@50=1.1250
+2026-12-20 21:45:14 | INFO | seed=46 | arch=road_asphalt | rmse@0=1.3572 -> rmse@50=1.3104
+2026-12-20 21:45:14 | INFO | seed=46 | arch=straight_flow | rmse@0=1.5131 -> rmse@50=1.4843
+2026-12-20 21:45:14 | INFO | seed=46 | arch=trail_nature | rmse@0=1.2030 -> rmse@50=1.2217
+2026-12-20 21:45:15 | INFO | seed=46 | arch=twisty_technical | rmse@0=1.1001 -> rmse@50=1.1225
+2026-12-20 21:45:15 | INFO | seed=46 | arch=urban_grid_explorer | rmse@0=1.2724 -> rmse@50=1.3071
+2026-12-20 21:45:16 | INFO | Saved aggregated curves to output/finetune_curves/curves_aggregated.csv
+2026-12-20 22:01:28 | INFO | Running multi-seed fine-tuning curves | seeds=(42, 43, 44, 45, 46) | shots=(0, 3, 6, 10, 15, 20, 25, 30, 40, 50)
+2026-12-20 22:01:28 | INFO | seed=42 | arch=chaos_sloppy_loop | rmse@0=1.9966 -> rmse@50=1.8450
+2026-12-20 22:01:29 | INFO | seed=42 | arch=flat_cruiser | rmse@0=1.2293 -> rmse@50=1.2130
+2026-12-20 22:01:29 | INFO | seed=42 | arch=hill_climber | rmse@0=1.1467 -> rmse@50=1.1014
+2026-12-20 22:01:29 | INFO | seed=42 | arch=quiet_neighborhood | rmse@0=1.1757 -> rmse@50=1.1465
+2026-12-20 22:01:30 | INFO | seed=42 | arch=road_asphalt | rmse@0=1.3572 -> rmse@50=1.3309
+2026-12-20 22:01:30 | INFO | seed=42 | arch=straight_flow | rmse@0=1.5131 -> rmse@50=1.4558
+2026-12-20 22:01:30 | INFO | seed=42 | arch=trail_nature | rmse@0=1.2030 -> rmse@50=1.2078
+2026-12-20 22:01:30 | INFO | seed=42 | arch=twisty_technical | rmse@0=1.1001 -> rmse@50=1.0979
+2026-12-20 22:01:30 | INFO | seed=42 | arch=urban_grid_explorer | rmse@0=1.2724 -> rmse@50=1.2641
+2026-12-20 22:01:30 | INFO | seed=43 | arch=chaos_sloppy_loop | rmse@0=1.9966 -> rmse@50=1.8481
+2026-12-20 22:01:31 | INFO | seed=43 | arch=flat_cruiser | rmse@0=1.2293 -> rmse@50=1.2116
+2026-12-20 22:01:31 | INFO | seed=43 | arch=hill_climber | rmse@0=1.1467 -> rmse@50=1.1058
+2026-12-20 22:01:31 | INFO | seed=43 | arch=quiet_neighborhood | rmse@0=1.1757 -> rmse@50=1.1649
+2026-12-20 22:01:31 | INFO | seed=43 | arch=road_asphalt | rmse@0=1.3572 -> rmse@50=1.3369
+2026-12-20 22:01:31 | INFO | seed=43 | arch=straight_flow | rmse@0=1.5131 -> rmse@50=1.5097
+2026-12-20 22:01:31 | INFO | seed=43 | arch=trail_nature | rmse@0=1.2030 -> rmse@50=1.1996
+2026-12-20 22:01:32 | INFO | seed=43 | arch=twisty_technical | rmse@0=1.1001 -> rmse@50=1.1000
+2026-12-20 22:01:32 | INFO | seed=43 | arch=urban_grid_explorer | rmse@0=1.2724 -> rmse@50=1.2627
+2026-12-20 22:01:32 | INFO | seed=44 | arch=chaos_sloppy_loop | rmse@0=1.9966 -> rmse@50=1.8404
+2026-12-20 22:01:32 | INFO | seed=44 | arch=flat_cruiser | rmse@0=1.2293 -> rmse@50=1.2207
+2026-12-20 22:01:32 | INFO | seed=44 | arch=hill_climber | rmse@0=1.1467 -> rmse@50=1.1021
+2026-12-20 22:01:32 | INFO | seed=44 | arch=quiet_neighborhood | rmse@0=1.1757 -> rmse@50=1.1406
+2026-12-20 22:01:33 | INFO | seed=44 | arch=road_asphalt | rmse@0=1.3572 -> rmse@50=1.3737
+2026-12-20 22:01:33 | INFO | seed=44 | arch=straight_flow | rmse@0=1.5131 -> rmse@50=1.4952
+2026-12-20 22:01:33 | INFO | seed=44 | arch=trail_nature | rmse@0=1.2030 -> rmse@50=1.1971
+2026-12-20 22:01:33 | INFO | seed=44 | arch=twisty_technical | rmse@0=1.1001 -> rmse@50=1.0859
+2026-12-20 22:01:33 | INFO | seed=44 | arch=urban_grid_explorer | rmse@0=1.2724 -> rmse@50=1.2712
+2026-12-20 22:01:34 | INFO | seed=45 | arch=chaos_sloppy_loop | rmse@0=1.9966 -> rmse@50=1.8485
+2026-12-20 22:01:34 | INFO | seed=45 | arch=flat_cruiser | rmse@0=1.2293 -> rmse@50=1.2030
+2026-12-20 22:01:34 | INFO | seed=45 | arch=hill_climber | rmse@0=1.1467 -> rmse@50=1.1095
+2026-12-20 22:01:34 | INFO | seed=45 | arch=quiet_neighborhood | rmse@0=1.1757 -> rmse@50=1.1569
+2026-12-20 22:01:34 | INFO | seed=45 | arch=road_asphalt | rmse@0=1.3572 -> rmse@50=1.3311
+2026-12-20 22:01:34 | INFO | seed=45 | arch=straight_flow | rmse@0=1.5131 -> rmse@50=1.4581
+2026-12-20 22:01:35 | INFO | seed=45 | arch=trail_nature | rmse@0=1.2030 -> rmse@50=1.1897
+2026-12-20 22:01:35 | INFO | seed=45 | arch=twisty_technical | rmse@0=1.1001 -> rmse@50=1.0849
+2026-12-20 22:01:35 | INFO | seed=45 | arch=urban_grid_explorer | rmse@0=1.2724 -> rmse@50=1.2632
+2026-12-20 22:01:35 | INFO | seed=46 | arch=chaos_sloppy_loop | rmse@0=1.9966 -> rmse@50=1.8423
+2026-12-20 22:01:35 | INFO | seed=46 | arch=flat_cruiser | rmse@0=1.2293 -> rmse@50=1.2041
+2026-12-20 22:01:36 | INFO | seed=46 | arch=hill_climber | rmse@0=1.1467 -> rmse@50=1.1205
+2026-12-20 22:01:36 | INFO | seed=46 | arch=quiet_neighborhood | rmse@0=1.1757 -> rmse@50=1.1424
+2026-12-20 22:01:36 | INFO | seed=46 | arch=road_asphalt | rmse@0=1.3572 -> rmse@50=1.3298
+2026-12-20 22:01:36 | INFO | seed=46 | arch=straight_flow | rmse@0=1.5131 -> rmse@50=1.5053
+2026-12-20 22:01:36 | INFO | seed=46 | arch=trail_nature | rmse@0=1.2030 -> rmse@50=1.2009
+2026-12-20 22:01:36 | INFO | seed=46 | arch=twisty_technical | rmse@0=1.1001 -> rmse@50=1.1036
+2026-12-20 22:01:37 | INFO | seed=46 | arch=urban_grid_explorer | rmse@0=1.2724 -> rmse@50=1.2822
+2026-12-20 22:01:38 | INFO | Saved aggregated curves to output/finetune_curves/curves_aggregated.csv
+2026-12-20 22:04:43 | INFO | Running multi-seed fine-tuning curves | seeds=(42, 43, 44, 45, 46) | shots=(0, 3, 6, 10, 15, 20, 25, 30, 40, 50)
+2026-12-20 22:04:43 | INFO | seed=42 | arch=chaos_sloppy_loop | test@0=1.9966 -> test@50=1.8445 | train@50=2.0336 | ||dw||_2=0.0999 | last_loss=1.4193
+2026-12-20 22:04:43 | INFO | seed=42 | arch=flat_cruiser | test@0=1.2293 -> test@50=1.2133 | train@50=1.4385 | ||dw||_2=0.0680 | last_loss=0.9428
+2026-12-20 22:04:43 | INFO | seed=42 | arch=hill_climber | test@0=1.1467 -> test@50=1.1011 | train@50=1.2165 | ||dw||_2=0.0831 | last_loss=1.0504
+2026-12-20 22:04:44 | INFO | seed=42 | arch=quiet_neighborhood | test@0=1.1757 -> test@50=1.1459 | train@50=1.2453 | ||dw||_2=0.0661 | last_loss=0.7760
+2026-12-20 22:04:44 | INFO | seed=42 | arch=road_asphalt | test@0=1.3572 -> test@50=1.3319 | train@50=1.3819 | ||dw||_2=0.0680 | last_loss=0.9762
+2026-12-20 22:04:44 | INFO | seed=42 | arch=straight_flow | test@0=1.5131 -> test@50=1.4558 | train@50=1.3603 | ||dw||_2=0.0805 | last_loss=0.7739
+2026-12-20 22:04:44 | INFO | seed=42 | arch=trail_nature | test@0=1.2030 -> test@50=1.2076 | train@50=1.0192 | ||dw||_2=0.1023 | last_loss=0.6186
+2026-12-20 22:04:44 | INFO | seed=42 | arch=twisty_technical | test@0=1.1001 -> test@50=1.0983 | train@50=1.1749 | ||dw||_2=0.0818 | last_loss=0.8319
+2026-12-20 22:04:44 | INFO | seed=42 | arch=urban_grid_explorer | test@0=1.2724 -> test@50=1.2640 | train@50=1.1878 | ||dw||_2=0.0602 | last_loss=0.7287
+2026-12-20 22:04:44 | INFO | seed=43 | arch=chaos_sloppy_loop | test@0=1.9966 -> test@50=1.8478 | train@50=1.8110 | ||dw||_2=0.0978 | last_loss=1.4892
+2026-12-20 22:04:45 | INFO | seed=43 | arch=flat_cruiser | test@0=1.2293 -> test@50=1.2112 | train@50=1.3514 | ||dw||_2=0.0535 | last_loss=0.8710
+2026-12-20 22:04:45 | INFO | seed=43 | arch=hill_climber | test@0=1.1467 -> test@50=1.1075 | train@50=1.2151 | ||dw||_2=0.0740 | last_loss=0.7259
+2026-12-20 22:04:45 | INFO | seed=43 | arch=quiet_neighborhood | test@0=1.1757 -> test@50=1.1654 | train@50=1.1535 | ||dw||_2=0.0507 | last_loss=0.9629
+2026-12-20 22:04:45 | INFO | seed=43 | arch=road_asphalt | test@0=1.3572 -> test@50=1.3377 | train@50=1.2831 | ||dw||_2=0.0481 | last_loss=0.9979
+2026-12-20 22:04:45 | INFO | seed=43 | arch=straight_flow | test@0=1.5131 -> test@50=1.5091 | train@50=1.2582 | ||dw||_2=0.0696 | last_loss=0.7464
+2026-12-20 22:04:45 | INFO | seed=43 | arch=trail_nature | test@0=1.2030 -> test@50=1.1996 | train@50=1.1297 | ||dw||_2=0.0969 | last_loss=0.8561
+2026-12-20 22:04:46 | INFO | seed=43 | arch=twisty_technical | test@0=1.1001 -> test@50=1.0996 | train@50=1.2665 | ||dw||_2=0.0815 | last_loss=0.7179
+2026-12-20 22:04:46 | INFO | seed=43 | arch=urban_grid_explorer | test@0=1.2724 -> test@50=1.2626 | train@50=1.1603 | ||dw||_2=0.0498 | last_loss=0.8356
+2026-12-20 22:04:46 | INFO | seed=44 | arch=chaos_sloppy_loop | test@0=1.9966 -> test@50=1.8404 | train@50=1.9679 | ||dw||_2=0.1066 | last_loss=1.4704
+2026-12-20 22:04:46 | INFO | seed=44 | arch=flat_cruiser | test@0=1.2293 -> test@50=1.2205 | train@50=1.1872 | ||dw||_2=0.0282 | last_loss=0.6439
+2026-12-20 22:04:46 | INFO | seed=44 | arch=hill_climber | test@0=1.1467 -> test@50=1.1028 | train@50=1.3897 | ||dw||_2=0.0803 | last_loss=0.9631
+2026-12-20 22:04:46 | INFO | seed=44 | arch=quiet_neighborhood | test@0=1.1757 -> test@50=1.1403 | train@50=1.1229 | ||dw||_2=0.0832 | last_loss=0.7073
+2026-12-20 22:04:46 | INFO | seed=44 | arch=road_asphalt | test@0=1.3572 -> test@50=1.3740 | train@50=1.3983 | ||dw||_2=0.0786 | last_loss=1.2234
+2026-12-20 22:04:47 | INFO | seed=44 | arch=straight_flow | test@0=1.5131 -> test@50=1.4958 | train@50=1.4289 | ||dw||_2=0.0707 | last_loss=1.1321
+2026-12-20 22:04:47 | INFO | seed=44 | arch=trail_nature | test@0=1.2030 -> test@50=1.1969 | train@50=1.2143 | ||dw||_2=0.0901 | last_loss=0.6792
+2026-12-20 22:04:47 | INFO | seed=44 | arch=twisty_technical | test@0=1.1001 -> test@50=1.0855 | train@50=1.2211 | ||dw||_2=0.0742 | last_loss=0.8930
+2026-12-20 22:04:47 | INFO | seed=44 | arch=urban_grid_explorer | test@0=1.2724 -> test@50=1.2719 | train@50=1.2296 | ||dw||_2=0.0626 | last_loss=0.9133
+2026-12-20 22:04:47 | INFO | seed=45 | arch=chaos_sloppy_loop | test@0=1.9966 -> test@50=1.8485 | train@50=1.9091 | ||dw||_2=0.0972 | last_loss=1.6508
+2026-12-20 22:04:47 | INFO | seed=45 | arch=flat_cruiser | test@0=1.2293 -> test@50=1.2040 | train@50=1.2871 | ||dw||_2=0.0627 | last_loss=0.7729
+2026-12-20 22:04:47 | INFO | seed=45 | arch=hill_climber | test@0=1.1467 -> test@50=1.1100 | train@50=1.2483 | ||dw||_2=0.0650 | last_loss=0.7444
+2026-12-20 22:04:48 | INFO | seed=45 | arch=quiet_neighborhood | test@0=1.1757 -> test@50=1.1556 | train@50=1.2455 | ||dw||_2=0.0540 | last_loss=0.9512
+2026-12-20 22:04:48 | INFO | seed=45 | arch=road_asphalt | test@0=1.3572 -> test@50=1.3311 | train@50=1.2674 | ||dw||_2=0.0572 | last_loss=0.8535
+2026-12-20 22:04:48 | INFO | seed=45 | arch=straight_flow | test@0=1.5131 -> test@50=1.4594 | train@50=1.4828 | ||dw||_2=0.0795 | last_loss=1.1289
+2026-12-20 22:04:48 | INFO | seed=45 | arch=trail_nature | test@0=1.2030 -> test@50=1.1894 | train@50=1.2274 | ||dw||_2=0.0669 | last_loss=0.7685
+2026-12-20 22:04:48 | INFO | seed=45 | arch=twisty_technical | test@0=1.1001 -> test@50=1.0844 | train@50=1.3215 | ||dw||_2=0.0739 | last_loss=1.0250
+2026-12-20 22:04:48 | INFO | seed=45 | arch=urban_grid_explorer | test@0=1.2724 -> test@50=1.2631 | train@50=1.2019 | ||dw||_2=0.0547 | last_loss=0.5507
+2026-12-20 22:04:48 | INFO | seed=46 | arch=chaos_sloppy_loop | test@0=1.9966 -> test@50=1.8424 | train@50=1.8179 | ||dw||_2=0.1022 | last_loss=1.4095
+2026-12-20 22:04:48 | INFO | seed=46 | arch=flat_cruiser | test@0=1.2293 -> test@50=1.2039 | train@50=1.4140 | ||dw||_2=0.0728 | last_loss=0.9175
+2026-12-20 22:04:49 | INFO | seed=46 | arch=hill_climber | test@0=1.1467 -> test@50=1.1214 | train@50=1.1573 | ||dw||_2=0.0665 | last_loss=0.5880
+2026-12-20 22:04:49 | INFO | seed=46 | arch=quiet_neighborhood | test@0=1.1757 -> test@50=1.1427 | train@50=1.1785 | ||dw||_2=0.0834 | last_loss=0.8120
+2026-12-20 22:04:49 | INFO | seed=46 | arch=road_asphalt | test@0=1.3572 -> test@50=1.3295 | train@50=1.1850 | ||dw||_2=0.0847 | last_loss=0.8136
+2026-12-20 22:04:49 | INFO | seed=46 | arch=straight_flow | test@0=1.5131 -> test@50=1.5039 | train@50=1.3736 | ||dw||_2=0.0612 | last_loss=0.5823
+2026-12-20 22:04:49 | INFO | seed=46 | arch=trail_nature | test@0=1.2030 -> test@50=1.2019 | train@50=1.1829 | ||dw||_2=0.0951 | last_loss=0.9563
+2026-12-20 22:04:49 | INFO | seed=46 | arch=twisty_technical | test@0=1.1001 -> test@50=1.1032 | train@50=1.1096 | ||dw||_2=0.0842 | last_loss=0.5939
+2026-12-20 22:04:49 | INFO | seed=46 | arch=urban_grid_explorer | test@0=1.2724 -> test@50=1.2818 | train@50=1.1956 | ||dw||_2=0.0885 | last_loss=0.7507
+2026-12-20 22:04:50 | INFO | Saved aggregated curves to output/finetune_curves/curves_aggregated.csv
+2026-12-20 22:12:27 | INFO | Running multi-seed fine-tuning curves | seeds=(42, 43, 44, 45, 46) | shots=(0, 3, 6, 10, 15, 20, 25, 30, 40, 50)
+2026-12-20 22:12:28 | INFO | seed=42 | arch=chaos_sloppy_loop | test@0=1.9966 -> test@50=1.8445 | train@50=2.0336 | ||dw||_2=0.0999 | last_loss=1.4650
+2026-12-20 22:12:28 | INFO | seed=42 | arch=flat_cruiser | test@0=1.2293 -> test@50=1.2132 | train@50=1.4382 | ||dw||_2=0.0687 | last_loss=0.9159
+2026-12-20 22:12:28 | INFO | seed=42 | arch=hill_climber | test@0=1.1467 -> test@50=1.1013 | train@50=1.2168 | ||dw||_2=0.0824 | last_loss=0.9729
+2026-12-20 22:12:28 | INFO | seed=42 | arch=quiet_neighborhood | test@0=1.1757 -> test@50=1.1463 | train@50=1.2451 | ||dw||_2=0.0657 | last_loss=0.7677
+2026-12-20 22:12:28 | INFO | seed=42 | arch=road_asphalt | test@0=1.3572 -> test@50=1.3308 | train@50=1.3807 | ||dw||_2=0.0699 | last_loss=1.0334
+2026-12-20 22:12:29 | INFO | seed=42 | arch=straight_flow | test@0=1.5131 -> test@50=1.4550 | train@50=1.3600 | ||dw||_2=0.0822 | last_loss=0.7885
+2026-12-20 22:12:29 | INFO | seed=42 | arch=trail_nature | test@0=1.2030 -> test@50=1.2075 | train@50=1.0194 | ||dw||_2=0.1020 | last_loss=0.5693
+2026-12-20 22:12:29 | INFO | seed=42 | arch=twisty_technical | test@0=1.1001 -> test@50=1.0987 | train@50=1.1744 | ||dw||_2=0.0825 | last_loss=0.7694
+2026-12-20 22:12:29 | INFO | seed=42 | arch=urban_grid_explorer | test@0=1.2724 -> test@50=1.2639 | train@50=1.1895 | ||dw||_2=0.0565 | last_loss=0.6663
+2026-12-20 22:12:29 | INFO | seed=43 | arch=chaos_sloppy_loop | test@0=1.9966 -> test@50=1.8470 | train@50=1.8106 | ||dw||_2=0.0987 | last_loss=1.4984
+2026-12-20 22:12:30 | INFO | seed=43 | arch=flat_cruiser | test@0=1.2293 -> test@50=1.2099 | train@50=1.3512 | ||dw||_2=0.0550 | last_loss=0.8823
+2026-12-20 22:12:30 | INFO | seed=43 | arch=hill_climber | test@0=1.1467 -> test@50=1.1088 | train@50=1.2156 | ||dw||_2=0.0728 | last_loss=0.7107
+2026-12-20 22:12:30 | INFO | seed=43 | arch=quiet_neighborhood | test@0=1.1757 -> test@50=1.1655 | train@50=1.1535 | ||dw||_2=0.0481 | last_loss=0.9589
+2026-12-20 22:12:30 | INFO | seed=43 | arch=road_asphalt | test@0=1.3572 -> test@50=1.3366 | train@50=1.2828 | ||dw||_2=0.0506 | last_loss=1.0412
+2026-12-20 22:12:31 | INFO | seed=43 | arch=straight_flow | test@0=1.5131 -> test@50=1.5057 | train@50=1.2583 | ||dw||_2=0.0674 | last_loss=0.7837
+2026-12-20 22:12:31 | INFO | seed=43 | arch=trail_nature | test@0=1.2030 -> test@50=1.1996 | train@50=1.1298 | ||dw||_2=0.0967 | last_loss=0.8570
+2026-12-20 22:12:31 | INFO | seed=43 | arch=twisty_technical | test@0=1.1001 -> test@50=1.1000 | train@50=1.2666 | ||dw||_2=0.0815 | last_loss=0.7604
+2026-12-20 22:12:31 | INFO | seed=43 | arch=urban_grid_explorer | test@0=1.2724 -> test@50=1.2629 | train@50=1.1596 | ||dw||_2=0.0496 | last_loss=0.8892
+2026-12-20 22:12:31 | INFO | seed=44 | arch=chaos_sloppy_loop | test@0=1.9966 -> test@50=1.8404 | train@50=1.9678 | ||dw||_2=0.1066 | last_loss=1.4326
+2026-12-20 22:12:32 | INFO | seed=44 | arch=flat_cruiser | test@0=1.2293 -> test@50=1.2210 | train@50=1.1871 | ||dw||_2=0.0273 | last_loss=0.6606
+2026-12-20 22:12:32 | INFO | seed=44 | arch=hill_climber | test@0=1.1467 -> test@50=1.1027 | train@50=1.3894 | ||dw||_2=0.0807 | last_loss=0.9730
+2026-12-20 22:12:32 | INFO | seed=44 | arch=quiet_neighborhood | test@0=1.1757 -> test@50=1.1405 | train@50=1.1230 | ||dw||_2=0.0826 | last_loss=0.7331
+2026-12-20 22:12:32 | INFO | seed=44 | arch=road_asphalt | test@0=1.3572 -> test@50=1.3737 | train@50=1.3982 | ||dw||_2=0.0784 | last_loss=1.2322
+2026-12-20 22:12:32 | INFO | seed=44 | arch=straight_flow | test@0=1.5131 -> test@50=1.4961 | train@50=1.4289 | ||dw||_2=0.0708 | last_loss=1.0683
+2026-12-20 22:12:32 | INFO | seed=44 | arch=trail_nature | test@0=1.2030 -> test@50=1.1969 | train@50=1.2146 | ||dw||_2=0.0896 | last_loss=0.7320
+2026-12-20 22:12:33 | INFO | seed=44 | arch=twisty_technical | test@0=1.1001 -> test@50=1.0864 | train@50=1.2214 | ||dw||_2=0.0740 | last_loss=0.9027
+2026-12-20 22:12:33 | INFO | seed=44 | arch=urban_grid_explorer | test@0=1.2724 -> test@50=1.2711 | train@50=1.2284 | ||dw||_2=0.0649 | last_loss=0.8860
+2026-12-20 22:12:33 | INFO | seed=45 | arch=chaos_sloppy_loop | test@0=1.9966 -> test@50=1.8487 | train@50=1.9093 | ||dw||_2=0.0971 | last_loss=1.6697
+2026-12-20 22:12:33 | INFO | seed=45 | arch=flat_cruiser | test@0=1.2293 -> test@50=1.2030 | train@50=1.2857 | ||dw||_2=0.0637 | last_loss=0.7577
+2026-12-20 22:12:33 | INFO | seed=45 | arch=hill_climber | test@0=1.1467 -> test@50=1.1096 | train@50=1.2482 | ||dw||_2=0.0646 | last_loss=0.7657
+2026-12-20 22:12:33 | INFO | seed=45 | arch=quiet_neighborhood | test@0=1.1757 -> test@50=1.1565 | train@50=1.2459 | ||dw||_2=0.0529 | last_loss=1.0218
+2026-12-20 22:12:34 | INFO | seed=45 | arch=road_asphalt | test@0=1.3572 -> test@50=1.3311 | train@50=1.2675 | ||dw||_2=0.0570 | last_loss=0.8024
+2026-12-20 22:12:34 | INFO | seed=45 | arch=straight_flow | test@0=1.5131 -> test@50=1.4589 | train@50=1.4826 | ||dw||_2=0.0802 | last_loss=1.0896
+2026-12-20 22:12:34 | INFO | seed=45 | arch=trail_nature | test@0=1.2030 -> test@50=1.1894 | train@50=1.2280 | ||dw||_2=0.0648 | last_loss=0.7121
+2026-12-20 22:12:34 | INFO | seed=45 | arch=twisty_technical | test@0=1.1001 -> test@50=1.0846 | train@50=1.3216 | ||dw||_2=0.0739 | last_loss=1.0428
+2026-12-20 22:12:34 | INFO | seed=45 | arch=urban_grid_explorer | test@0=1.2724 -> test@50=1.2633 | train@50=1.2016 | ||dw||_2=0.0555 | last_loss=0.6174
+2026-12-20 22:12:35 | INFO | seed=46 | arch=chaos_sloppy_loop | test@0=1.9966 -> test@50=1.8423 | train@50=1.8179 | ||dw||_2=0.1022 | last_loss=1.3949
+2026-12-20 22:12:35 | INFO | seed=46 | arch=flat_cruiser | test@0=1.2293 -> test@50=1.2039 | train@50=1.4139 | ||dw||_2=0.0730 | last_loss=0.8842
+2026-12-20 22:12:35 | INFO | seed=46 | arch=hill_climber | test@0=1.1467 -> test@50=1.1205 | train@50=1.1569 | ||dw||_2=0.0664 | last_loss=0.5593
+2026-12-20 22:12:35 | INFO | seed=46 | arch=quiet_neighborhood | test@0=1.1757 -> test@50=1.1426 | train@50=1.1784 | ||dw||_2=0.0838 | last_loss=0.8184
+2026-12-20 22:12:36 | INFO | seed=46 | arch=road_asphalt | test@0=1.3572 -> test@50=1.3294 | train@50=1.1846 | ||dw||_2=0.0857 | last_loss=0.7722
+2026-12-20 22:12:36 | INFO | seed=46 | arch=straight_flow | test@0=1.5131 -> test@50=1.5047 | train@50=1.3735 | ||dw||_2=0.0612 | last_loss=0.6106
+2026-12-20 22:12:36 | INFO | seed=46 | arch=trail_nature | test@0=1.2030 -> test@50=1.2014 | train@50=1.1835 | ||dw||_2=0.0935 | last_loss=0.9294
+2026-12-20 22:12:36 | INFO | seed=46 | arch=twisty_technical | test@0=1.1001 -> test@50=1.1033 | train@50=1.1094 | ||dw||_2=0.0850 | last_loss=0.5487
+2026-12-20 22:12:36 | INFO | seed=46 | arch=urban_grid_explorer | test@0=1.2724 -> test@50=1.2820 | train@50=1.1953 | ||dw||_2=0.0890 | last_loss=0.7481
+2026-12-20 22:12:38 | INFO | Saved aggregated curves to output/finetune_curves/current_anchored/curves_aggregated.csv
+2026-12-20 22:12:38 | INFO | Running multi-seed fine-tuning curves | seeds=(42, 43, 44, 45, 46) | shots=(0, 3, 6, 10, 15, 20, 25, 30, 40, 50)
+2026-12-20 22:12:38 | INFO | seed=42 | arch=chaos_sloppy_loop | test@0=1.9966 -> test@50=1.0078 | train@50=1.0864 | ||dw||_2=0.7583 | last_loss=1.2722
+2026-12-20 22:12:39 | INFO | seed=42 | arch=flat_cruiser | test@0=1.2293 -> test@50=1.1035 | train@50=1.2880 | ||dw||_2=0.5322 | last_loss=1.5721
+2026-12-20 22:12:39 | INFO | seed=42 | arch=hill_climber | test@0=1.1467 -> test@50=1.0070 | train@50=1.1082 | ||dw||_2=0.3876 | last_loss=1.4422
+2026-12-20 22:12:40 | INFO | seed=42 | arch=quiet_neighborhood | test@0=1.1757 -> test@50=1.0768 | train@50=1.1550 | ||dw||_2=0.3719 | last_loss=1.0446
+2026-12-20 22:12:40 | INFO | seed=42 | arch=road_asphalt | test@0=1.3572 -> test@50=1.1680 | train@50=1.1732 | ||dw||_2=0.5543 | last_loss=1.2080
+2026-12-20 22:12:41 | INFO | seed=42 | arch=straight_flow | test@0=1.5131 -> test@50=1.2729 | train@50=1.2015 | ||dw||_2=0.5081 | last_loss=1.4486
+2026-12-20 22:12:41 | INFO | seed=42 | arch=trail_nature | test@0=1.2030 -> test@50=1.2724 | train@50=0.8449 | ||dw||_2=0.4200 | last_loss=0.7169
+2026-12-20 22:12:42 | INFO | seed=42 | arch=twisty_technical | test@0=1.1001 -> test@50=1.1094 | train@50=0.8828 | ||dw||_2=0.5857 | last_loss=0.7329
+2026-12-20 22:12:42 | INFO | seed=42 | arch=urban_grid_explorer | test@0=1.2724 -> test@50=1.1984 | train@50=1.0823 | ||dw||_2=0.4490 | last_loss=0.9483
+2026-12-20 22:12:43 | INFO | seed=43 | arch=chaos_sloppy_loop | test@0=1.9966 -> test@50=1.0840 | train@50=1.2871 | ||dw||_2=0.6667 | last_loss=1.6660
+2026-12-20 22:12:43 | INFO | seed=43 | arch=flat_cruiser | test@0=1.2293 -> test@50=1.1370 | train@50=1.2291 | ||dw||_2=0.4613 | last_loss=1.2286
+2026-12-20 22:12:44 | INFO | seed=43 | arch=hill_climber | test@0=1.1467 -> test@50=1.0099 | train@50=1.0721 | ||dw||_2=0.4820 | last_loss=0.9926
+2026-12-20 22:12:45 | INFO | seed=43 | arch=quiet_neighborhood | test@0=1.1757 -> test@50=1.0800 | train@50=1.0311 | ||dw||_2=0.4492 | last_loss=1.1921
+2026-12-20 22:12:45 | INFO | seed=43 | arch=road_asphalt | test@0=1.3572 -> test@50=1.2134 | train@50=1.1472 | ||dw||_2=0.4773 | last_loss=1.5597
+2026-12-20 22:12:46 | INFO | seed=43 | arch=straight_flow | test@0=1.5131 -> test@50=1.3661 | train@50=1.0914 | ||dw||_2=0.5316 | last_loss=1.3944
+2026-12-20 22:12:46 | INFO | seed=43 | arch=trail_nature | test@0=1.2030 -> test@50=1.2073 | train@50=0.9282 | ||dw||_2=0.4778 | last_loss=0.7858
+2026-12-20 22:12:47 | INFO | seed=43 | arch=twisty_technical | test@0=1.1001 -> test@50=1.1022 | train@50=1.0241 | ||dw||_2=0.5442 | last_loss=0.8006
+2026-12-20 22:12:48 | INFO | seed=43 | arch=urban_grid_explorer | test@0=1.2724 -> test@50=1.2159 | train@50=1.0021 | ||dw||_2=0.4382 | last_loss=1.0728
+2026-12-20 22:12:48 | INFO | seed=44 | arch=chaos_sloppy_loop | test@0=1.9966 -> test@50=1.0115 | train@50=0.9210 | ||dw||_2=0.8082 | last_loss=0.9275
+2026-12-20 22:12:49 | INFO | seed=44 | arch=flat_cruiser | test@0=1.2293 -> test@50=1.1451 | train@50=1.1010 | ||dw||_2=0.4057 | last_loss=1.0177
+2026-12-20 22:12:49 | INFO | seed=44 | arch=hill_climber | test@0=1.1467 -> test@50=0.9900 | train@50=1.2019 | ||dw||_2=0.5211 | last_loss=2.1352
+2026-12-20 22:12:50 | INFO | seed=44 | arch=quiet_neighborhood | test@0=1.1757 -> test@50=1.0741 | train@50=1.0284 | ||dw||_2=0.3946 | last_loss=1.0044
+2026-12-20 22:12:50 | INFO | seed=44 | arch=road_asphalt | test@0=1.3572 -> test@50=1.2930 | train@50=1.2401 | ||dw||_2=0.4898 | last_loss=1.4657
+2026-12-20 22:12:51 | INFO | seed=44 | arch=straight_flow | test@0=1.5131 -> test@50=1.3559 | train@50=1.2085 | ||dw||_2=0.5892 | last_loss=1.1617
+2026-12-20 22:12:52 | INFO | seed=44 | arch=trail_nature | test@0=1.2030 -> test@50=1.1131 | train@50=1.0056 | ||dw||_2=0.5540 | last_loss=0.8226
+2026-12-20 22:12:52 | INFO | seed=44 | arch=twisty_technical | test@0=1.1001 -> test@50=0.9893 | train@50=1.0096 | ||dw||_2=0.5594 | last_loss=1.0666
+2026-12-20 22:12:53 | INFO | seed=44 | arch=urban_grid_explorer | test@0=1.2724 -> test@50=1.2133 | train@50=1.0875 | ||dw||_2=0.4905 | last_loss=1.1929
+2026-12-20 22:12:53 | INFO | seed=45 | arch=chaos_sloppy_loop | test@0=1.9966 -> test@50=1.0265 | train@50=1.2153 | ||dw||_2=0.7169 | last_loss=1.3214
+2026-12-20 22:12:54 | INFO | seed=45 | arch=flat_cruiser | test@0=1.2293 -> test@50=1.0741 | train@50=1.0719 | ||dw||_2=0.5515 | last_loss=1.4574
+2026-12-20 22:12:54 | INFO | seed=45 | arch=hill_climber | test@0=1.1467 -> test@50=0.9843 | train@50=1.0639 | ||dw||_2=0.4805 | last_loss=1.1716
+2026-12-20 22:12:54 | INFO | seed=45 | arch=quiet_neighborhood | test@0=1.1757 -> test@50=1.0643 | train@50=1.1370 | ||dw||_2=0.3843 | last_loss=1.0906
+2026-12-20 22:12:55 | INFO | seed=45 | arch=road_asphalt | test@0=1.3572 -> test@50=1.1919 | train@50=1.1225 | ||dw||_2=0.4651 | last_loss=1.4787
+2026-12-20 22:12:55 | INFO | seed=45 | arch=straight_flow | test@0=1.5131 -> test@50=1.2677 | train@50=1.3072 | ||dw||_2=0.5324 | last_loss=1.6902
+2026-12-20 22:12:56 | INFO | seed=45 | arch=trail_nature | test@0=1.2030 -> test@50=1.0948 | train@50=1.0852 | ||dw||_2=0.4570 | last_loss=1.2596
+2026-12-20 22:12:56 | INFO | seed=45 | arch=twisty_technical | test@0=1.1001 -> test@50=0.9467 | train@50=1.1259 | ||dw||_2=0.5657 | last_loss=1.4080
+2026-12-20 22:12:57 | INFO | seed=45 | arch=urban_grid_explorer | test@0=1.2724 -> test@50=1.1913 | train@50=1.1149 | ||dw||_2=0.4139 | last_loss=1.2443
+2026-12-20 22:12:57 | INFO | seed=46 | arch=chaos_sloppy_loop | test@0=1.9966 -> test@50=1.0710 | train@50=1.3089 | ||dw||_2=0.6663 | last_loss=1.6421
+2026-12-20 22:12:58 | INFO | seed=46 | arch=flat_cruiser | test@0=1.2293 -> test@50=1.0675 | train@50=1.1894 | ||dw||_2=0.5978 | last_loss=1.4457
+2026-12-20 22:12:58 | INFO | seed=46 | arch=hill_climber | test@0=1.1467 -> test@50=1.0215 | train@50=0.9982 | ||dw||_2=0.5194 | last_loss=1.0697
+2026-12-20 22:12:59 | INFO | seed=46 | arch=quiet_neighborhood | test@0=1.1757 -> test@50=1.0944 | train@50=1.0883 | ||dw||_2=0.3656 | last_loss=1.0203
+2026-12-20 22:13:00 | INFO | seed=46 | arch=road_asphalt | test@0=1.3572 -> test@50=1.2273 | train@50=1.0162 | ||dw||_2=0.5006 | last_loss=0.9848
+2026-12-20 22:13:00 | INFO | seed=46 | arch=straight_flow | test@0=1.5131 -> test@50=1.3619 | train@50=1.2061 | ||dw||_2=0.5080 | last_loss=1.3650
+2026-12-20 22:13:01 | INFO | seed=46 | arch=trail_nature | test@0=1.2030 -> test@50=1.1326 | train@50=0.9812 | ||dw||_2=0.5241 | last_loss=0.9726
+2026-12-20 22:13:01 | INFO | seed=46 | arch=twisty_technical | test@0=1.1001 -> test@50=1.0556 | train@50=0.9279 | ||dw||_2=0.5143 | last_loss=0.7551
+2026-12-20 22:13:02 | INFO | seed=46 | arch=urban_grid_explorer | test@0=1.2724 -> test@50=1.3151 | train@50=1.0364 | ||dw||_2=0.4409 | last_loss=1.0817
+2026-12-20 22:13:03 | INFO | Saved aggregated curves to output/finetune_curves/balanced_mse/curves_aggregated.csv
+2026-12-20 22:13:03 | INFO | Running multi-seed fine-tuning curves | seeds=(42, 43, 44, 45, 46) | shots=(0, 3, 6, 10, 15, 20, 25, 30, 40, 50)
+2026-12-20 22:13:03 | INFO | seed=42 | arch=chaos_sloppy_loop | test@0=1.9966 -> test@50=0.8620 | train@50=0.7360 | ||dw||_2=1.2767 | last_loss=0.4646
+2026-12-20 22:13:04 | INFO | seed=42 | arch=flat_cruiser | test@0=1.2293 -> test@50=0.9468 | train@50=1.0514 | ||dw||_2=1.3466 | last_loss=1.2304
+2026-12-20 22:13:04 | INFO | seed=42 | arch=hill_climber | test@0=1.1467 -> test@50=0.8812 | train@50=0.9465 | ||dw||_2=1.0208 | last_loss=1.1542
+2026-12-20 22:13:05 | INFO | seed=42 | arch=quiet_neighborhood | test@0=1.1757 -> test@50=0.9507 | train@50=0.9857 | ||dw||_2=1.0106 | last_loss=1.0509
+2026-12-20 22:13:05 | INFO | seed=42 | arch=road_asphalt | test@0=1.3572 -> test@50=0.9491 | train@50=0.8737 | ||dw||_2=1.4102 | last_loss=0.7610
+2026-12-20 22:13:06 | INFO | seed=42 | arch=straight_flow | test@0=1.5131 -> test@50=1.0457 | train@50=0.9361 | ||dw||_2=1.3155 | last_loss=1.0965
+2026-12-20 22:13:06 | INFO | seed=42 | arch=trail_nature | test@0=1.2030 -> test@50=1.0993 | train@50=0.6971 | ||dw||_2=0.8791 | last_loss=0.3864
+2026-12-20 22:13:07 | INFO | seed=42 | arch=twisty_technical | test@0=1.1001 -> test@50=0.8672 | train@50=0.5832 | ||dw||_2=1.4061 | last_loss=0.3162
+2026-12-20 22:13:07 | INFO | seed=42 | arch=urban_grid_explorer | test@0=1.2724 -> test@50=1.0398 | train@50=0.9131 | ||dw||_2=1.1961 | last_loss=0.7088
+2026-12-20 22:13:08 | INFO | seed=43 | arch=chaos_sloppy_loop | test@0=1.9966 -> test@50=0.8666 | train@50=1.0998 | ||dw||_2=1.1600 | last_loss=1.0907
+2026-12-20 22:13:08 | INFO | seed=43 | arch=flat_cruiser | test@0=1.2293 -> test@50=0.9457 | train@50=0.9931 | ||dw||_2=1.2490 | last_loss=0.7358
+2026-12-20 22:13:09 | INFO | seed=43 | arch=hill_climber | test@0=1.1467 -> test@50=0.8918 | train@50=0.8655 | ||dw||_2=1.2180 | last_loss=0.6726
+2026-12-20 22:13:10 | INFO | seed=43 | arch=quiet_neighborhood | test@0=1.1757 -> test@50=0.9682 | train@50=0.8279 | ||dw||_2=1.1451 | last_loss=0.6098
+2026-12-20 22:13:11 | INFO | seed=43 | arch=road_asphalt | test@0=1.3572 -> test@50=1.0065 | train@50=0.9206 | ||dw||_2=1.2642 | last_loss=0.7370
+2026-12-20 22:13:12 | INFO | seed=43 | arch=straight_flow | test@0=1.5131 -> test@50=1.1023 | train@50=0.7866 | ||dw||_2=1.4217 | last_loss=0.5884
+2026-12-20 22:13:12 | INFO | seed=43 | arch=trail_nature | test@0=1.2030 -> test@50=0.9982 | train@50=0.7630 | ||dw||_2=1.0580 | last_loss=0.7203
+2026-12-20 22:13:13 | INFO | seed=43 | arch=twisty_technical | test@0=1.1001 -> test@50=0.8365 | train@50=0.7185 | ||dw||_2=1.3714 | last_loss=0.4823
+2026-12-20 22:13:14 | INFO | seed=43 | arch=urban_grid_explorer | test@0=1.2724 -> test@50=1.0669 | train@50=0.8152 | ||dw||_2=1.1376 | last_loss=0.9628
+2026-12-20 22:13:15 | INFO | seed=44 | arch=chaos_sloppy_loop | test@0=1.9966 -> test@50=0.9180 | train@50=0.6069 | ||dw||_2=1.1837 | last_loss=0.3183
+2026-12-20 22:13:15 | INFO | seed=44 | arch=flat_cruiser | test@0=1.2293 -> test@50=0.9954 | train@50=0.9320 | ||dw||_2=1.1186 | last_loss=0.7114
+2026-12-20 22:13:16 | INFO | seed=44 | arch=hill_climber | test@0=1.1467 -> test@50=0.8677 | train@50=0.9166 | ||dw||_2=1.3916 | last_loss=0.9781
+2026-12-20 22:13:16 | INFO | seed=44 | arch=quiet_neighborhood | test@0=1.1757 -> test@50=0.9652 | train@50=0.8707 | ||dw||_2=1.0002 | last_loss=0.6247
+2026-12-20 22:13:17 | INFO | seed=44 | arch=road_asphalt | test@0=1.3572 -> test@50=1.0154 | train@50=0.9374 | ||dw||_2=1.3294 | last_loss=1.0521
+2026-12-20 22:13:17 | INFO | seed=44 | arch=straight_flow | test@0=1.5131 -> test@50=1.1519 | train@50=0.8477 | ||dw||_2=1.5434 | last_loss=0.6108
+2026-12-20 22:13:18 | INFO | seed=44 | arch=trail_nature | test@0=1.2030 -> test@50=0.8871 | train@50=0.7119 | ||dw||_2=1.4389 | last_loss=0.3991
+2026-12-20 22:13:18 | INFO | seed=44 | arch=twisty_technical | test@0=1.1001 -> test@50=0.7637 | train@50=0.6684 | ||dw||_2=1.4545 | last_loss=0.4129
+2026-12-20 22:13:19 | INFO | seed=44 | arch=urban_grid_explorer | test@0=1.2724 -> test@50=1.0330 | train@50=0.8919 | ||dw||_2=1.2679 | last_loss=0.6570
+2026-12-20 22:13:19 | INFO | seed=45 | arch=chaos_sloppy_loop | test@0=1.9966 -> test@50=0.8061 | train@50=1.0051 | ||dw||_2=1.2246 | last_loss=0.8508
+2026-12-20 22:13:20 | INFO | seed=45 | arch=flat_cruiser | test@0=1.2293 -> test@50=0.9215 | train@50=0.8535 | ||dw||_2=1.2861 | last_loss=0.6643
+2026-12-20 22:13:20 | INFO | seed=45 | arch=hill_climber | test@0=1.1467 -> test@50=0.8484 | train@50=0.7941 | ||dw||_2=1.2783 | last_loss=0.4921
+2026-12-20 22:13:21 | INFO | seed=45 | arch=quiet_neighborhood | test@0=1.1757 -> test@50=0.9361 | train@50=0.9352 | ||dw||_2=1.0435 | last_loss=0.9448
+2026-12-20 22:13:21 | INFO | seed=45 | arch=road_asphalt | test@0=1.3572 -> test@50=0.9577 | train@50=0.8688 | ||dw||_2=1.2775 | last_loss=0.6818
+2026-12-20 22:13:22 | INFO | seed=45 | arch=straight_flow | test@0=1.5131 -> test@50=1.0408 | train@50=0.9702 | ||dw||_2=1.4327 | last_loss=0.9482
+2026-12-20 22:13:22 | INFO | seed=45 | arch=trail_nature | test@0=1.2030 -> test@50=0.8979 | train@50=0.8181 | ||dw||_2=1.2415 | last_loss=0.6529
+2026-12-20 22:13:23 | INFO | seed=45 | arch=twisty_technical | test@0=1.1001 -> test@50=0.7132 | train@50=0.7876 | ||dw||_2=1.5051 | last_loss=0.5825
+2026-12-20 22:13:23 | INFO | seed=45 | arch=urban_grid_explorer | test@0=1.2724 -> test@50=1.0286 | train@50=0.9566 | ||dw||_2=1.1345 | last_loss=0.8544
+2026-12-20 22:13:24 | INFO | seed=46 | arch=chaos_sloppy_loop | test@0=1.9966 -> test@50=0.8560 | train@50=1.1132 | ||dw||_2=1.1503 | last_loss=1.6934
+2026-12-20 22:13:24 | INFO | seed=46 | arch=flat_cruiser | test@0=1.2293 -> test@50=0.9009 | train@50=0.8364 | ||dw||_2=1.5500 | last_loss=0.6979
+2026-12-20 22:13:25 | INFO | seed=46 | arch=hill_climber | test@0=1.1467 -> test@50=0.9361 | train@50=0.7240 | ||dw||_2=1.4095 | last_loss=0.7221
+2026-12-20 22:13:25 | INFO | seed=46 | arch=quiet_neighborhood | test@0=1.1757 -> test@50=0.9852 | train@50=0.9599 | ||dw||_2=0.9043 | last_loss=1.1572
+2026-12-20 22:13:26 | INFO | seed=46 | arch=road_asphalt | test@0=1.3572 -> test@50=1.0437 | train@50=0.7915 | ||dw||_2=1.2347 | last_loss=0.8404
+2026-12-20 22:13:26 | INFO | seed=46 | arch=straight_flow | test@0=1.5131 -> test@50=1.0703 | train@50=0.8718 | ||dw||_2=1.4175 | last_loss=0.8589
+2026-12-20 22:13:27 | INFO | seed=46 | arch=trail_nature | test@0=1.2030 -> test@50=0.9327 | train@50=0.7342 | ||dw||_2=1.2884 | last_loss=0.4868
+2026-12-20 22:13:27 | INFO | seed=46 | arch=twisty_technical | test@0=1.1001 -> test@50=0.8047 | train@50=0.6635 | ||dw||_2=1.3362 | last_loss=0.3920
+2026-12-20 22:13:28 | INFO | seed=46 | arch=urban_grid_explorer | test@0=1.2724 -> test@50=1.1795 | train@50=0.8956 | ||dw||_2=1.0637 | last_loss=1.0136
+2026-12-20 22:13:28 | INFO | Saved aggregated curves to output/finetune_curves/ceiling_no_anchor/curves_aggregated.csv
+2026-12-20 22:18:07 | INFO | Running multi-seed fine-tuning curves | seeds=(42, 43, 44, 45, 46) | shots=(0, 3, 6, 10, 15, 20, 25, 30, 40, 50)
+2026-12-20 22:18:08 | INFO | seed=42 | arch=chaos_sloppy_loop | test@0=1.9966 -> test@50=1.8446 | train@50=2.0337 | ||dw||_2=0.0999 | last_loss=1.3990
+2026-12-20 22:18:08 | INFO | seed=42 | arch=flat_cruiser | test@0=1.2293 -> test@50=1.2131 | train@50=1.4383 | ||dw||_2=0.0683 | last_loss=0.9023
+2026-12-20 22:18:08 | INFO | seed=42 | arch=hill_climber | test@0=1.1467 -> test@50=1.1011 | train@50=1.2165 | ||dw||_2=0.0825 | last_loss=1.0287
+2026-12-20 22:18:09 | INFO | seed=42 | arch=quiet_neighborhood | test@0=1.1757 -> test@50=1.1455 | train@50=1.2453 | ||dw||_2=0.0671 | last_loss=0.7828
+2026-12-20 22:18:09 | INFO | seed=42 | arch=road_asphalt | test@0=1.3572 -> test@50=1.3302 | train@50=1.3804 | ||dw||_2=0.0690 | last_loss=1.0042
+2026-12-20 22:18:09 | INFO | seed=42 | arch=straight_flow | test@0=1.5131 -> test@50=1.4556 | train@50=1.3604 | ||dw||_2=0.0815 | last_loss=0.7614
+2026-12-20 22:18:09 | INFO | seed=42 | arch=trail_nature | test@0=1.2030 -> test@50=1.2076 | train@50=1.0192 | ||dw||_2=0.1023 | last_loss=0.5623
+2026-12-20 22:18:10 | INFO | seed=42 | arch=twisty_technical | test@0=1.1001 -> test@50=1.0990 | train@50=1.1746 | ||dw||_2=0.0819 | last_loss=0.7747
+2026-12-20 22:18:10 | INFO | seed=42 | arch=urban_grid_explorer | test@0=1.2724 -> test@50=1.2637 | train@50=1.1881 | ||dw||_2=0.0598 | last_loss=0.7119
+2026-12-20 22:18:10 | INFO | seed=43 | arch=chaos_sloppy_loop | test@0=1.9966 -> test@50=1.8468 | train@50=1.8104 | ||dw||_2=0.0988 | last_loss=1.4853
+2026-12-20 22:18:10 | INFO | seed=43 | arch=flat_cruiser | test@0=1.2293 -> test@50=1.2101 | train@50=1.3518 | ||dw||_2=0.0538 | last_loss=0.9137
+2026-12-20 22:18:10 | INFO | seed=43 | arch=hill_climber | test@0=1.1467 -> test@50=1.1086 | train@50=1.2159 | ||dw||_2=0.0727 | last_loss=0.6898
+2026-12-20 22:18:11 | INFO | seed=43 | arch=quiet_neighborhood | test@0=1.1757 -> test@50=1.1631 | train@50=1.1525 | ||dw||_2=0.0517 | last_loss=1.0052
+2026-12-20 22:18:11 | INFO | seed=43 | arch=road_asphalt | test@0=1.3572 -> test@50=1.3377 | train@50=1.2833 | ||dw||_2=0.0486 | last_loss=1.0168
+2026-12-20 22:18:11 | INFO | seed=43 | arch=straight_flow | test@0=1.5131 -> test@50=1.5105 | train@50=1.2586 | ||dw||_2=0.0687 | last_loss=0.7933
+2026-12-20 22:18:11 | INFO | seed=43 | arch=trail_nature | test@0=1.2030 -> test@50=1.1998 | train@50=1.1299 | ||dw||_2=0.0964 | last_loss=0.8688
+2026-12-20 22:18:12 | INFO | seed=43 | arch=twisty_technical | test@0=1.1001 -> test@50=1.0998 | train@50=1.2666 | ||dw||_2=0.0814 | last_loss=0.7401
+2026-12-20 22:18:12 | INFO | seed=43 | arch=urban_grid_explorer | test@0=1.2724 -> test@50=1.2638 | train@50=1.1607 | ||dw||_2=0.0469 | last_loss=0.7591
+2026-12-20 22:18:12 | INFO | seed=44 | arch=chaos_sloppy_loop | test@0=1.9966 -> test@50=1.8405 | train@50=1.9679 | ||dw||_2=0.1066 | last_loss=1.5369
+2026-12-20 22:18:12 | INFO | seed=44 | arch=flat_cruiser | test@0=1.2293 -> test@50=1.2211 | train@50=1.1873 | ||dw||_2=0.0273 | last_loss=0.7177
+2026-12-20 22:18:13 | INFO | seed=44 | arch=hill_climber | test@0=1.1467 -> test@50=1.1032 | train@50=1.3898 | ||dw||_2=0.0796 | last_loss=0.9597
+2026-12-20 22:18:13 | INFO | seed=44 | arch=quiet_neighborhood | test@0=1.1757 -> test@50=1.1408 | train@50=1.1230 | ||dw||_2=0.0818 | last_loss=0.6749
+2026-12-20 22:18:13 | INFO | seed=44 | arch=road_asphalt | test@0=1.3572 -> test@50=1.3747 | train@50=1.3984 | ||dw||_2=0.0793 | last_loss=1.2081
+2026-12-20 22:18:13 | INFO | seed=44 | arch=straight_flow | test@0=1.5131 -> test@50=1.4956 | train@50=1.4288 | ||dw||_2=0.0710 | last_loss=1.1060
+2026-12-20 22:18:14 | INFO | seed=44 | arch=trail_nature | test@0=1.2030 -> test@50=1.1969 | train@50=1.2141 | ||dw||_2=0.0903 | last_loss=0.7095
+2026-12-20 22:18:14 | INFO | seed=44 | arch=twisty_technical | test@0=1.1001 -> test@50=1.0861 | train@50=1.2213 | ||dw||_2=0.0741 | last_loss=0.8758
+2026-12-20 22:18:15 | INFO | seed=44 | arch=urban_grid_explorer | test@0=1.2724 -> test@50=1.2718 | train@50=1.2283 | ||dw||_2=0.0653 | last_loss=0.9359
+2026-12-20 22:18:15 | INFO | seed=45 | arch=chaos_sloppy_loop | test@0=1.9966 -> test@50=1.8486 | train@50=1.9092 | ||dw||_2=0.0972 | last_loss=1.6785
+2026-12-20 22:18:15 | INFO | seed=45 | arch=flat_cruiser | test@0=1.2293 -> test@50=1.2033 | train@50=1.2862 | ||dw||_2=0.0625 | last_loss=0.7626
+2026-12-20 22:18:16 | INFO | seed=45 | arch=hill_climber | test@0=1.1467 -> test@50=1.1090 | train@50=1.2478 | ||dw||_2=0.0650 | last_loss=0.7462
+2026-12-20 22:18:16 | INFO | seed=45 | arch=quiet_neighborhood | test@0=1.1757 -> test@50=1.1567 | train@50=1.2463 | ||dw||_2=0.0523 | last_loss=0.9217
+2026-12-20 22:18:16 | INFO | seed=45 | arch=road_asphalt | test@0=1.3572 -> test@50=1.3305 | train@50=1.2674 | ||dw||_2=0.0581 | last_loss=0.8612
+2026-12-20 22:18:17 | INFO | seed=45 | arch=straight_flow | test@0=1.5131 -> test@50=1.4592 | train@50=1.4825 | ||dw||_2=0.0801 | last_loss=1.1752
+2026-12-20 22:18:17 | INFO | seed=45 | arch=trail_nature | test@0=1.2030 -> test@50=1.1896 | train@50=1.2281 | ||dw||_2=0.0646 | last_loss=0.7824
+2026-12-20 22:18:17 | INFO | seed=45 | arch=twisty_technical | test@0=1.1001 -> test@50=1.0844 | train@50=1.3216 | ||dw||_2=0.0739 | last_loss=0.9721
+2026-12-20 22:18:17 | INFO | seed=45 | arch=urban_grid_explorer | test@0=1.2724 -> test@50=1.2632 | train@50=1.2013 | ||dw||_2=0.0565 | last_loss=0.5756
+2026-12-20 22:18:17 | INFO | seed=46 | arch=chaos_sloppy_loop | test@0=1.9966 -> test@50=1.8423 | train@50=1.8179 | ||dw||_2=0.1023 | last_loss=1.3560
+2026-12-20 22:18:18 | INFO | seed=46 | arch=flat_cruiser | test@0=1.2293 -> test@50=1.2038 | train@50=1.4139 | ||dw||_2=0.0731 | last_loss=0.9009
+2026-12-20 22:18:18 | INFO | seed=46 | arch=hill_climber | test@0=1.1467 -> test@50=1.1213 | train@50=1.1574 | ||dw||_2=0.0658 | last_loss=0.5587
+2026-12-20 22:18:18 | INFO | seed=46 | arch=quiet_neighborhood | test@0=1.1757 -> test@50=1.1425 | train@50=1.1783 | ||dw||_2=0.0841 | last_loss=0.8335
+2026-12-20 22:18:18 | INFO | seed=46 | arch=road_asphalt | test@0=1.3572 -> test@50=1.3297 | train@50=1.1852 | ||dw||_2=0.0846 | last_loss=0.8009
+2026-12-20 22:18:18 | INFO | seed=46 | arch=straight_flow | test@0=1.5131 -> test@50=1.5041 | train@50=1.3737 | ||dw||_2=0.0608 | last_loss=0.5734
+2026-12-20 22:18:19 | INFO | seed=46 | arch=trail_nature | test@0=1.2030 -> test@50=1.2008 | train@50=1.1829 | ||dw||_2=0.0939 | last_loss=0.9141
+2026-12-20 22:18:19 | INFO | seed=46 | arch=twisty_technical | test@0=1.1001 -> test@50=1.1031 | train@50=1.1097 | ||dw||_2=0.0842 | last_loss=0.5579
+2026-12-20 22:18:19 | INFO | seed=46 | arch=urban_grid_explorer | test@0=1.2724 -> test@50=1.2820 | train@50=1.1954 | ||dw||_2=0.0887 | last_loss=0.7881
+2026-12-20 22:18:21 | INFO | Saved aggregated curves to output/finetune_curves/current_anchored/curves_aggregated.csv
+2026-12-20 22:18:21 | INFO | Running multi-seed fine-tuning curves | seeds=(42, 43, 44, 45, 46) | shots=(0, 3, 6, 10, 15, 20, 25, 30, 40, 50)
+2026-12-20 22:18:21 | INFO | seed=42 | arch=chaos_sloppy_loop | test@0=1.9966 -> test@50=1.0077 | train@50=1.0861 | ||dw||_2=0.7603 | last_loss=1.1524
+2026-12-20 22:18:22 | INFO | seed=42 | arch=flat_cruiser | test@0=1.2293 -> test@50=1.1056 | train@50=1.2896 | ||dw||_2=0.5275 | last_loss=1.6447
+2026-12-20 22:18:22 | INFO | seed=42 | arch=hill_climber | test@0=1.1467 -> test@50=1.0060 | train@50=1.1073 | ||dw||_2=0.3904 | last_loss=1.4425
+2026-12-20 22:18:23 | INFO | seed=42 | arch=quiet_neighborhood | test@0=1.1757 -> test@50=1.0789 | train@50=1.1544 | ||dw||_2=0.3724 | last_loss=1.1132
+2026-12-20 22:18:23 | INFO | seed=42 | arch=road_asphalt | test@0=1.3572 -> test@50=1.1669 | train@50=1.1717 | ||dw||_2=0.5586 | last_loss=1.2701
+2026-12-20 22:18:23 | INFO | seed=42 | arch=straight_flow | test@0=1.5131 -> test@50=1.2738 | train@50=1.2016 | ||dw||_2=0.5069 | last_loss=1.6429
+2026-12-20 22:18:24 | INFO | seed=42 | arch=trail_nature | test@0=1.2030 -> test@50=1.2760 | train@50=0.8464 | ||dw||_2=0.4195 | last_loss=0.7513
+2026-12-20 22:18:24 | INFO | seed=42 | arch=twisty_technical | test@0=1.1001 -> test@50=1.1110 | train@50=0.8830 | ||dw||_2=0.5854 | last_loss=0.7377
+2026-12-20 22:18:24 | INFO | seed=42 | arch=urban_grid_explorer | test@0=1.2724 -> test@50=1.1963 | train@50=1.0821 | ||dw||_2=0.4496 | last_loss=0.9742
+2026-12-20 22:18:25 | INFO | seed=43 | arch=chaos_sloppy_loop | test@0=1.9966 -> test@50=1.0853 | train@50=1.2875 | ||dw||_2=0.6652 | last_loss=1.6156
+2026-12-20 22:18:25 | INFO | seed=43 | arch=flat_cruiser | test@0=1.2293 -> test@50=1.1384 | train@50=1.2305 | ||dw||_2=0.4587 | last_loss=1.3083
+2026-12-20 22:18:25 | INFO | seed=43 | arch=hill_climber | test@0=1.1467 -> test@50=1.0099 | train@50=1.0726 | ||dw||_2=0.4806 | last_loss=0.9934
+2026-12-20 22:18:26 | INFO | seed=43 | arch=quiet_neighborhood | test@0=1.1757 -> test@50=1.0787 | train@50=1.0319 | ||dw||_2=0.4456 | last_loss=1.1593
+2026-12-20 22:18:26 | INFO | seed=43 | arch=road_asphalt | test@0=1.3572 -> test@50=1.2127 | train@50=1.1471 | ||dw||_2=0.4779 | last_loss=1.5138
+2026-12-20 22:18:26 | INFO | seed=43 | arch=straight_flow | test@0=1.5131 -> test@50=1.3662 | train@50=1.0908 | ||dw||_2=0.5330 | last_loss=1.5040
+2026-12-20 22:18:27 | INFO | seed=43 | arch=trail_nature | test@0=1.2030 -> test@50=1.2091 | train@50=0.9290 | ||dw||_2=0.4767 | last_loss=0.7681
+2026-12-20 22:18:27 | INFO | seed=43 | arch=twisty_technical | test@0=1.1001 -> test@50=1.1044 | train@50=1.0238 | ||dw||_2=0.5475 | last_loss=0.8848
+2026-12-20 22:18:27 | INFO | seed=43 | arch=urban_grid_explorer | test@0=1.2724 -> test@50=1.2171 | train@50=1.0023 | ||dw||_2=0.4391 | last_loss=1.0495
+2026-12-20 22:18:28 | INFO | seed=44 | arch=chaos_sloppy_loop | test@0=1.9966 -> test@50=1.0120 | train@50=0.9218 | ||dw||_2=0.8060 | last_loss=0.9690
+2026-12-20 22:18:28 | INFO | seed=44 | arch=flat_cruiser | test@0=1.2293 -> test@50=1.1423 | train@50=1.1021 | ||dw||_2=0.4029 | last_loss=1.0579
+2026-12-20 22:18:28 | INFO | seed=44 | arch=hill_climber | test@0=1.1467 -> test@50=0.9899 | train@50=1.2015 | ||dw||_2=0.5219 | last_loss=2.0477
+2026-12-20 22:18:29 | INFO | seed=44 | arch=quiet_neighborhood | test@0=1.1757 -> test@50=1.0740 | train@50=1.0283 | ||dw||_2=0.3959 | last_loss=1.1102
+2026-12-20 22:18:29 | INFO | seed=44 | arch=road_asphalt | test@0=1.3572 -> test@50=1.2961 | train@50=1.2412 | ||dw||_2=0.4890 | last_loss=1.5702
+2026-12-20 22:18:29 | INFO | seed=44 | arch=straight_flow | test@0=1.5131 -> test@50=1.3566 | train@50=1.2091 | ||dw||_2=0.5878 | last_loss=1.2993
+2026-12-20 22:18:30 | INFO | seed=44 | arch=trail_nature | test@0=1.2030 -> test@50=1.1162 | train@50=1.0065 | ||dw||_2=0.5532 | last_loss=0.8411
+2026-12-20 22:18:30 | INFO | seed=44 | arch=twisty_technical | test@0=1.1001 -> test@50=0.9867 | train@50=1.0081 | ||dw||_2=0.5611 | last_loss=1.0872
+2026-12-20 22:18:30 | INFO | seed=44 | arch=urban_grid_explorer | test@0=1.2724 -> test@50=1.2159 | train@50=1.0874 | ||dw||_2=0.4923 | last_loss=1.1727
+2026-12-20 22:18:31 | INFO | seed=45 | arch=chaos_sloppy_loop | test@0=1.9966 -> test@50=1.0280 | train@50=1.2161 | ||dw||_2=0.7152 | last_loss=1.3486
+2026-12-20 22:18:31 | INFO | seed=45 | arch=flat_cruiser | test@0=1.2293 -> test@50=1.0735 | train@50=1.0708 | ||dw||_2=0.5542 | last_loss=1.4814
+2026-12-20 22:18:31 | INFO | seed=45 | arch=hill_climber | test@0=1.1467 -> test@50=0.9843 | train@50=1.0638 | ||dw||_2=0.4785 | last_loss=1.2527
+2026-12-20 22:18:32 | INFO | seed=45 | arch=quiet_neighborhood | test@0=1.1757 -> test@50=1.0652 | train@50=1.1372 | ||dw||_2=0.3842 | last_loss=1.0641
+2026-12-20 22:18:32 | INFO | seed=45 | arch=road_asphalt | test@0=1.3572 -> test@50=1.1904 | train@50=1.1207 | ||dw||_2=0.4707 | last_loss=1.5472
+2026-12-20 22:18:33 | INFO | seed=45 | arch=straight_flow | test@0=1.5131 -> test@50=1.2662 | train@50=1.3057 | ||dw||_2=0.5358 | last_loss=1.6564
+2026-12-20 22:18:33 | INFO | seed=45 | arch=trail_nature | test@0=1.2030 -> test@50=1.0945 | train@50=1.0845 | ||dw||_2=0.4590 | last_loss=1.1951
+2026-12-20 22:18:33 | INFO | seed=45 | arch=twisty_technical | test@0=1.1001 -> test@50=0.9456 | train@50=1.1251 | ||dw||_2=0.5671 | last_loss=1.4158
+2026-12-20 22:18:33 | INFO | seed=45 | arch=urban_grid_explorer | test@0=1.2724 -> test@50=1.1920 | train@50=1.1155 | ||dw||_2=0.4165 | last_loss=1.1300
+2026-12-20 22:18:34 | INFO | seed=46 | arch=chaos_sloppy_loop | test@0=1.9966 -> test@50=1.0730 | train@50=1.3097 | ||dw||_2=0.6640 | last_loss=1.7188
+2026-12-20 22:18:34 | INFO | seed=46 | arch=flat_cruiser | test@0=1.2293 -> test@50=1.0687 | train@50=1.1907 | ||dw||_2=0.5943 | last_loss=1.4890
+2026-12-20 22:18:34 | INFO | seed=46 | arch=hill_climber | test@0=1.1467 -> test@50=1.0211 | train@50=0.9969 | ||dw||_2=0.5215 | last_loss=1.0305
+2026-12-20 22:18:35 | INFO | seed=46 | arch=quiet_neighborhood | test@0=1.1757 -> test@50=1.0929 | train@50=1.0882 | ||dw||_2=0.3630 | last_loss=1.0120
+2026-12-20 22:18:35 | INFO | seed=46 | arch=road_asphalt | test@0=1.3572 -> test@50=1.2284 | train@50=1.0160 | ||dw||_2=0.5029 | last_loss=1.0019
+2026-12-20 22:18:36 | INFO | seed=46 | arch=straight_flow | test@0=1.5131 -> test@50=1.3602 | train@50=1.2048 | ||dw||_2=0.5098 | last_loss=1.4184
+2026-12-20 22:18:36 | INFO | seed=46 | arch=trail_nature | test@0=1.2030 -> test@50=1.1369 | train@50=0.9823 | ||dw||_2=0.5220 | last_loss=0.8919
+2026-12-20 22:18:36 | INFO | seed=46 | arch=twisty_technical | test@0=1.1001 -> test@50=1.0523 | train@50=0.9272 | ||dw||_2=0.5136 | last_loss=0.7262
+2026-12-20 22:18:37 | INFO | seed=46 | arch=urban_grid_explorer | test@0=1.2724 -> test@50=1.3119 | train@50=1.0359 | ||dw||_2=0.4410 | last_loss=0.9507
+2026-12-20 22:18:37 | INFO | Saved aggregated curves to output/finetune_curves/balanced_mse/curves_aggregated.csv
+2026-12-20 22:18:37 | INFO | Running multi-seed fine-tuning curves | seeds=(42, 43, 44, 45, 46) | shots=(0, 3, 6, 10, 15, 20, 25, 30, 40, 50)
+2026-12-20 22:18:38 | INFO | seed=42 | arch=chaos_sloppy_loop | test@0=1.9966 -> test@50=0.6730 | train@50=0.5388 | ||dw||_2=1.9215 | last_loss=0.2884
+2026-12-20 22:18:39 | INFO | seed=42 | arch=flat_cruiser | test@0=1.2293 -> test@50=0.8029 | train@50=0.7725 | ||dw||_2=2.4798 | last_loss=0.5769
+2026-12-20 22:18:40 | INFO | seed=42 | arch=hill_climber | test@0=1.1467 -> test@50=0.7424 | train@50=0.7549 | ||dw||_2=1.9217 | last_loss=0.5591
+2026-12-20 22:18:41 | INFO | seed=42 | arch=quiet_neighborhood | test@0=1.1757 -> test@50=0.7303 | train@50=0.7085 | ||dw||_2=2.0897 | last_loss=0.4975
+2026-12-20 22:18:42 | INFO | seed=42 | arch=road_asphalt | test@0=1.3572 -> test@50=0.7242 | train@50=0.6170 | ||dw||_2=2.3483 | last_loss=0.3680
+2026-12-20 22:18:42 | INFO | seed=42 | arch=straight_flow | test@0=1.5131 -> test@50=0.7523 | train@50=0.6210 | ||dw||_2=2.4186 | last_loss=0.3726
+2026-12-20 22:18:43 | INFO | seed=42 | arch=trail_nature | test@0=1.2030 -> test@50=0.8317 | train@50=0.5009 | ||dw||_2=1.6258 | last_loss=0.2364
+2026-12-20 22:18:44 | INFO | seed=42 | arch=twisty_technical | test@0=1.1001 -> test@50=0.6972 | train@50=0.4470 | ||dw||_2=2.1521 | last_loss=0.2059
+2026-12-20 22:18:45 | INFO | seed=42 | arch=urban_grid_explorer | test@0=1.2724 -> test@50=0.8310 | train@50=0.7201 | ||dw||_2=2.2085 | last_loss=0.5296
+2026-12-20 22:18:46 | INFO | seed=43 | arch=chaos_sloppy_loop | test@0=1.9966 -> test@50=0.6766 | train@50=0.7475 | ||dw||_2=2.1982 | last_loss=0.5614
+2026-12-20 22:18:46 | INFO | seed=43 | arch=flat_cruiser | test@0=1.2293 -> test@50=0.7825 | train@50=0.6830 | ||dw||_2=2.3300 | last_loss=0.4169
+2026-12-20 22:18:47 | INFO | seed=43 | arch=hill_climber | test@0=1.1467 -> test@50=0.7571 | train@50=0.6590 | ||dw||_2=2.0916 | last_loss=0.5490
+2026-12-20 22:18:48 | INFO | seed=43 | arch=quiet_neighborhood | test@0=1.1757 -> test@50=0.8026 | train@50=0.5892 | ||dw||_2=2.0578 | last_loss=0.3607
+2026-12-20 22:18:49 | INFO | seed=43 | arch=road_asphalt | test@0=1.3572 -> test@50=0.7823 | train@50=0.7010 | ||dw||_2=2.2552 | last_loss=0.4032
+2026-12-20 22:18:50 | INFO | seed=43 | arch=straight_flow | test@0=1.5131 -> test@50=0.8335 | train@50=0.4861 | ||dw||_2=2.5488 | last_loss=0.2520
+2026-12-20 22:18:50 | INFO | seed=43 | arch=trail_nature | test@0=1.2030 -> test@50=0.7515 | train@50=0.5660 | ||dw||_2=1.9632 | last_loss=0.3281
+2026-12-20 22:18:51 | INFO | seed=43 | arch=twisty_technical | test@0=1.1001 -> test@50=0.6063 | train@50=0.4824 | ||dw||_2=2.3865 | last_loss=0.2260
+2026-12-20 22:18:52 | INFO | seed=43 | arch=urban_grid_explorer | test@0=1.2724 -> test@50=0.8430 | train@50=0.6113 | ||dw||_2=2.1348 | last_loss=0.3920
+2026-12-20 22:18:53 | INFO | seed=44 | arch=chaos_sloppy_loop | test@0=1.9966 -> test@50=0.7585 | train@50=0.4477 | ||dw||_2=1.6896 | last_loss=0.2050
+2026-12-20 22:18:54 | INFO | seed=44 | arch=flat_cruiser | test@0=1.2293 -> test@50=0.8080 | train@50=0.7013 | ||dw||_2=2.1341 | last_loss=0.5030
+2026-12-20 22:18:55 | INFO | seed=44 | arch=hill_climber | test@0=1.1467 -> test@50=0.7841 | train@50=0.6414 | ||dw||_2=2.4443 | last_loss=0.4249
+2026-12-20 22:18:56 | INFO | seed=44 | arch=quiet_neighborhood | test@0=1.1757 -> test@50=0.7919 | train@50=0.6631 | ||dw||_2=1.8427 | last_loss=0.5014
+2026-12-20 22:18:57 | INFO | seed=44 | arch=road_asphalt | test@0=1.3572 -> test@50=0.8049 | train@50=0.6706 | ||dw||_2=2.3252 | last_loss=0.5035
+2026-12-20 22:18:57 | INFO | seed=44 | arch=straight_flow | test@0=1.5131 -> test@50=0.9576 | train@50=0.6018 | ||dw||_2=2.5195 | last_loss=0.5485
+2026-12-20 22:18:58 | INFO | seed=44 | arch=trail_nature | test@0=1.2030 -> test@50=0.6699 | train@50=0.4945 | ||dw||_2=2.3257 | last_loss=0.2630
+2026-12-20 22:18:59 | INFO | seed=44 | arch=twisty_technical | test@0=1.1001 -> test@50=0.6130 | train@50=0.4857 | ||dw||_2=2.3559 | last_loss=0.2790
+2026-12-20 22:19:00 | INFO | seed=44 | arch=urban_grid_explorer | test@0=1.2724 -> test@50=0.7457 | train@50=0.6440 | ||dw||_2=2.4235 | last_loss=0.3887
+2026-12-20 22:19:01 | INFO | seed=45 | arch=chaos_sloppy_loop | test@0=1.9966 -> test@50=0.6282 | train@50=0.7315 | ||dw||_2=2.0388 | last_loss=0.6220
+2026-12-20 22:19:02 | INFO | seed=45 | arch=flat_cruiser | test@0=1.2293 -> test@50=0.7566 | train@50=0.6250 | ||dw||_2=2.1939 | last_loss=0.4065
+2026-12-20 22:19:03 | INFO | seed=45 | arch=hill_climber | test@0=1.1467 -> test@50=0.7487 | train@50=0.6028 | ||dw||_2=2.0735 | last_loss=0.3408
+2026-12-20 22:19:04 | INFO | seed=45 | arch=quiet_neighborhood | test@0=1.1757 -> test@50=0.7332 | train@50=0.6166 | ||dw||_2=2.0745 | last_loss=0.4210
+2026-12-20 22:19:04 | INFO | seed=45 | arch=road_asphalt | test@0=1.3572 -> test@50=0.6939 | train@50=0.6177 | ||dw||_2=2.2762 | last_loss=0.3841
+2026-12-20 22:19:05 | INFO | seed=45 | arch=straight_flow | test@0=1.5131 -> test@50=0.7853 | train@50=0.5256 | ||dw||_2=2.6735 | last_loss=0.2764
+2026-12-20 22:19:06 | INFO | seed=45 | arch=trail_nature | test@0=1.2030 -> test@50=0.6742 | train@50=0.5580 | ||dw||_2=2.1341 | last_loss=0.3504
+2026-12-20 22:19:07 | INFO | seed=45 | arch=twisty_technical | test@0=1.1001 -> test@50=0.5705 | train@50=0.5453 | ||dw||_2=2.5479 | last_loss=0.3830
+2026-12-20 22:19:08 | INFO | seed=45 | arch=urban_grid_explorer | test@0=1.2724 -> test@50=0.7775 | train@50=0.7300 | ||dw||_2=2.2449 | last_loss=0.5607
+2026-12-20 22:19:09 | INFO | seed=46 | arch=chaos_sloppy_loop | test@0=1.9966 -> test@50=0.6691 | train@50=0.7782 | ||dw||_2=2.1336 | last_loss=0.6193
+2026-12-20 22:19:10 | INFO | seed=46 | arch=flat_cruiser | test@0=1.2293 -> test@50=0.8114 | train@50=0.6144 | ||dw||_2=2.4803 | last_loss=0.3535
+2026-12-20 22:19:11 | INFO | seed=46 | arch=hill_climber | test@0=1.1467 -> test@50=0.8609 | train@50=0.5209 | ||dw||_2=2.2767 | last_loss=0.2889
+2026-12-20 22:19:12 | INFO | seed=46 | arch=quiet_neighborhood | test@0=1.1757 -> test@50=0.7641 | train@50=0.7369 | ||dw||_2=1.8765 | last_loss=0.5474
+2026-12-20 22:19:13 | INFO | seed=46 | arch=road_asphalt | test@0=1.3572 -> test@50=0.8197 | train@50=0.5761 | ||dw||_2=2.1231 | last_loss=0.3205
+2026-12-20 22:19:13 | INFO | seed=46 | arch=straight_flow | test@0=1.5131 -> test@50=0.7378 | train@50=0.5278 | ||dw||_2=2.5778 | last_loss=0.3030
+2026-12-20 22:19:15 | INFO | seed=46 | arch=trail_nature | test@0=1.2030 -> test@50=0.7501 | train@50=0.5041 | ||dw||_2=2.1691 | last_loss=0.3048
+2026-12-20 22:19:17 | INFO | seed=46 | arch=twisty_technical | test@0=1.1001 -> test@50=0.5690 | train@50=0.4801 | ||dw||_2=2.2857 | last_loss=0.2463
+2026-12-20 22:19:18 | INFO | seed=46 | arch=urban_grid_explorer | test@0=1.2724 -> test@50=0.9402 | train@50=0.6976 | ||dw||_2=2.0314 | last_loss=0.4522
+2026-12-20 22:19:20 | INFO | Saved aggregated curves to output/finetune_curves/fewshot_fast/curves_aggregated.csv
+2026-12-20 22:19:20 | INFO | Running multi-seed fine-tuning curves | seeds=(42, 43, 44, 45, 46) | shots=(0, 3, 6, 10, 15, 20, 25, 30, 40, 50)
+2026-12-20 22:19:21 | INFO | seed=42 | arch=chaos_sloppy_loop | test@0=1.9966 -> test@50=0.8614 | train@50=0.7356 | ||dw||_2=1.2752 | last_loss=0.4567
+2026-12-20 22:19:21 | INFO | seed=42 | arch=flat_cruiser | test@0=1.2293 -> test@50=0.9478 | train@50=1.0516 | ||dw||_2=1.3493 | last_loss=1.2697
+2026-12-20 22:19:22 | INFO | seed=42 | arch=hill_climber | test@0=1.1467 -> test@50=0.8811 | train@50=0.9455 | ||dw||_2=1.0265 | last_loss=1.0793
+2026-12-20 22:19:23 | INFO | seed=42 | arch=quiet_neighborhood | test@0=1.1757 -> test@50=0.9522 | train@50=0.9852 | ||dw||_2=1.0120 | last_loss=1.1477
+2026-12-20 22:19:24 | INFO | seed=42 | arch=road_asphalt | test@0=1.3572 -> test@50=0.9499 | train@50=0.8753 | ||dw||_2=1.4072 | last_loss=0.8754
+2026-12-20 22:19:24 | INFO | seed=42 | arch=straight_flow | test@0=1.5131 -> test@50=1.0459 | train@50=0.9364 | ||dw||_2=1.3127 | last_loss=1.1434
+2026-12-20 22:19:25 | INFO | seed=42 | arch=trail_nature | test@0=1.2030 -> test@50=1.0924 | train@50=0.6964 | ||dw||_2=0.8740 | last_loss=0.4003
+2026-12-20 22:19:26 | INFO | seed=42 | arch=twisty_technical | test@0=1.1001 -> test@50=0.8650 | train@50=0.5841 | ||dw||_2=1.4075 | last_loss=0.3021
+2026-12-20 22:19:27 | INFO | seed=42 | arch=urban_grid_explorer | test@0=1.2724 -> test@50=1.0406 | train@50=0.9145 | ||dw||_2=1.1913 | last_loss=0.7750
+2026-12-20 22:19:27 | INFO | seed=43 | arch=chaos_sloppy_loop | test@0=1.9966 -> test@50=0.8683 | train@50=1.0996 | ||dw||_2=1.1599 | last_loss=1.1155
+2026-12-20 22:19:28 | INFO | seed=43 | arch=flat_cruiser | test@0=1.2293 -> test@50=0.9442 | train@50=0.9929 | ||dw||_2=1.2480 | last_loss=0.8153
+2026-12-20 22:19:29 | INFO | seed=43 | arch=hill_climber | test@0=1.1467 -> test@50=0.8900 | train@50=0.8661 | ||dw||_2=1.2166 | last_loss=0.6776
+2026-12-20 22:19:30 | INFO | seed=43 | arch=quiet_neighborhood | test@0=1.1757 -> test@50=0.9667 | train@50=0.8283 | ||dw||_2=1.1414 | last_loss=0.6438
+2026-12-20 22:19:31 | INFO | seed=43 | arch=road_asphalt | test@0=1.3572 -> test@50=1.0064 | train@50=0.9197 | ||dw||_2=1.2640 | last_loss=0.7995
+2026-12-20 22:19:31 | INFO | seed=43 | arch=straight_flow | test@0=1.5131 -> test@50=1.1052 | train@50=0.7887 | ||dw||_2=1.4192 | last_loss=0.6748
+2026-12-20 22:19:32 | INFO | seed=43 | arch=trail_nature | test@0=1.2030 -> test@50=0.9970 | train@50=0.7628 | ||dw||_2=1.0568 | last_loss=0.6485
+2026-12-20 22:19:33 | INFO | seed=43 | arch=twisty_technical | test@0=1.1001 -> test@50=0.8380 | train@50=0.7198 | ||dw||_2=1.3686 | last_loss=0.4359
+2026-12-20 22:19:33 | INFO | seed=43 | arch=urban_grid_explorer | test@0=1.2724 -> test@50=1.0645 | train@50=0.8138 | ||dw||_2=1.1381 | last_loss=0.8855
+2026-12-20 22:19:34 | INFO | seed=44 | arch=chaos_sloppy_loop | test@0=1.9966 -> test@50=0.9183 | train@50=0.6069 | ||dw||_2=1.1840 | last_loss=0.3280
+2026-12-20 22:19:35 | INFO | seed=44 | arch=flat_cruiser | test@0=1.2293 -> test@50=0.9997 | train@50=0.9324 | ||dw||_2=1.1188 | last_loss=0.6955
+2026-12-20 22:19:35 | INFO | seed=44 | arch=hill_climber | test@0=1.1467 -> test@50=0.8692 | train@50=0.9179 | ||dw||_2=1.3832 | last_loss=1.0126
+2026-12-20 22:19:36 | INFO | seed=44 | arch=quiet_neighborhood | test@0=1.1757 -> test@50=0.9644 | train@50=0.8698 | ||dw||_2=1.0041 | last_loss=0.6094
+2026-12-20 22:19:37 | INFO | seed=44 | arch=road_asphalt | test@0=1.3572 -> test@50=1.0157 | train@50=0.9360 | ||dw||_2=1.3342 | last_loss=1.1381
+2026-12-20 22:19:38 | INFO | seed=44 | arch=straight_flow | test@0=1.5131 -> test@50=1.1540 | train@50=0.8477 | ||dw||_2=1.5431 | last_loss=0.6511
+2026-12-20 22:19:38 | INFO | seed=44 | arch=trail_nature | test@0=1.2030 -> test@50=0.8892 | train@50=0.7138 | ||dw||_2=1.4314 | last_loss=0.3846
+2026-12-20 22:19:39 | INFO | seed=44 | arch=twisty_technical | test@0=1.1001 -> test@50=0.7624 | train@50=0.6678 | ||dw||_2=1.4525 | last_loss=0.4213
+2026-12-20 22:19:40 | INFO | seed=44 | arch=urban_grid_explorer | test@0=1.2724 -> test@50=1.0327 | train@50=0.8909 | ||dw||_2=1.2695 | last_loss=0.6696
+2026-12-20 22:19:40 | INFO | seed=45 | arch=chaos_sloppy_loop | test@0=1.9966 -> test@50=0.8046 | train@50=1.0041 | ||dw||_2=1.2307 | last_loss=0.8351
+2026-12-20 22:19:41 | INFO | seed=45 | arch=flat_cruiser | test@0=1.2293 -> test@50=0.9208 | train@50=0.8492 | ||dw||_2=1.3007 | last_loss=0.6495
+2026-12-20 22:19:42 | INFO | seed=45 | arch=hill_climber | test@0=1.1467 -> test@50=0.8489 | train@50=0.7955 | ||dw||_2=1.2776 | last_loss=0.5138
+2026-12-20 22:19:43 | INFO | seed=45 | arch=quiet_neighborhood | test@0=1.1757 -> test@50=0.9359 | train@50=0.9354 | ||dw||_2=1.0422 | last_loss=0.8660
+2026-12-20 22:19:44 | INFO | seed=45 | arch=road_asphalt | test@0=1.3572 -> test@50=0.9575 | train@50=0.8681 | ||dw||_2=1.2823 | last_loss=0.6570
+2026-12-20 22:19:44 | INFO | seed=45 | arch=straight_flow | test@0=1.5131 -> test@50=1.0407 | train@50=0.9712 | ||dw||_2=1.4323 | last_loss=0.8435
+2026-12-20 22:19:45 | INFO | seed=45 | arch=trail_nature | test@0=1.2030 -> test@50=0.8966 | train@50=0.8181 | ||dw||_2=1.2374 | last_loss=0.6513
+2026-12-20 22:19:46 | INFO | seed=45 | arch=twisty_technical | test@0=1.1001 -> test@50=0.7129 | train@50=0.7887 | ||dw||_2=1.5038 | last_loss=0.5249
+2026-12-20 22:19:47 | INFO | seed=45 | arch=urban_grid_explorer | test@0=1.2724 -> test@50=1.0282 | train@50=0.9558 | ||dw||_2=1.1390 | last_loss=0.8200
+2026-12-20 22:19:48 | INFO | seed=46 | arch=chaos_sloppy_loop | test@0=1.9966 -> test@50=0.8566 | train@50=1.1121 | ||dw||_2=1.1517 | last_loss=1.6723
+2026-12-20 22:19:48 | INFO | seed=46 | arch=flat_cruiser | test@0=1.2293 -> test@50=0.9012 | train@50=0.8383 | ||dw||_2=1.5450 | last_loss=0.7925
+2026-12-20 22:19:49 | INFO | seed=46 | arch=hill_climber | test@0=1.1467 -> test@50=0.9382 | train@50=0.7262 | ||dw||_2=1.4001 | last_loss=0.6933
+2026-12-20 22:19:50 | INFO | seed=46 | arch=quiet_neighborhood | test@0=1.1757 -> test@50=0.9855 | train@50=0.9602 | ||dw||_2=0.9046 | last_loss=1.0747
+2026-12-20 22:19:50 | INFO | seed=46 | arch=road_asphalt | test@0=1.3572 -> test@50=1.0446 | train@50=0.7911 | ||dw||_2=1.2362 | last_loss=0.7940
+2026-12-20 22:19:51 | INFO | seed=46 | arch=straight_flow | test@0=1.5131 -> test@50=1.0724 | train@50=0.8751 | ||dw||_2=1.4062 | last_loss=0.7668
+2026-12-20 22:19:52 | INFO | seed=46 | arch=trail_nature | test@0=1.2030 -> test@50=0.9277 | train@50=0.7320 | ||dw||_2=1.2958 | last_loss=0.4951
+2026-12-20 22:19:53 | INFO | seed=46 | arch=twisty_technical | test@0=1.1001 -> test@50=0.8007 | train@50=0.6628 | ||dw||_2=1.3379 | last_loss=0.3540
+2026-12-20 22:19:53 | INFO | seed=46 | arch=urban_grid_explorer | test@0=1.2724 -> test@50=1.1807 | train@50=0.8939 | ||dw||_2=1.0727 | last_loss=0.9952
+2026-12-20 22:19:54 | INFO | Saved aggregated curves to output/finetune_curves/ceiling_no_anchor/curves_aggregated.csv
+2026-12-20 22:27:44 | INFO | Running multi-seed fine-tuning curves | seeds=(42, 43, 44, 45, 46) | shots=(0, 3, 6, 10, 15, 20, 25, 30, 40, 50)
+2026-12-20 22:27:46 | INFO | seed=42 | arch=chaos_sloppy_loop | test@0=1.9966 -> test@50=0.6745 | train@50=0.5390 | ||dw||_2=1.9280 | last_loss=0.3110
+2026-12-20 22:27:47 | INFO | seed=42 | arch=flat_cruiser | test@0=1.2293 -> test@50=0.7992 | train@50=0.7697 | ||dw||_2=2.4936 | last_loss=0.6431
+2026-12-20 22:27:48 | INFO | seed=42 | arch=hill_climber | test@0=1.1467 -> test@50=0.7401 | train@50=0.7543 | ||dw||_2=1.9267 | last_loss=0.5700
+2026-12-20 22:27:49 | INFO | seed=42 | arch=quiet_neighborhood | test@0=1.1757 -> test@50=0.7343 | train@50=0.7092 | ||dw||_2=2.0850 | last_loss=0.4595
+2026-12-20 22:27:50 | INFO | seed=42 | arch=road_asphalt | test@0=1.3572 -> test@50=0.7227 | train@50=0.6165 | ||dw||_2=2.3547 | last_loss=0.3775
+2026-12-20 22:27:52 | INFO | seed=42 | arch=straight_flow | test@0=1.5131 -> test@50=0.7529 | train@50=0.6221 | ||dw||_2=2.4142 | last_loss=0.3904
+2026-12-20 22:27:53 | INFO | seed=42 | arch=trail_nature | test@0=1.2030 -> test@50=0.8338 | train@50=0.4995 | ||dw||_2=1.6263 | last_loss=0.2577
+2026-12-20 22:27:54 | INFO | seed=42 | arch=twisty_technical | test@0=1.1001 -> test@50=0.6874 | train@50=0.4464 | ||dw||_2=2.1559 | last_loss=0.1869
+2026-12-20 22:27:55 | INFO | seed=42 | arch=urban_grid_explorer | test@0=1.2724 -> test@50=0.8326 | train@50=0.7195 | ||dw||_2=2.2053 | last_loss=0.5155
+2026-12-20 22:27:57 | INFO | seed=43 | arch=chaos_sloppy_loop | test@0=1.9966 -> test@50=0.6814 | train@50=0.7504 | ||dw||_2=2.1880 | last_loss=0.5707
+2026-12-20 22:27:58 | INFO | seed=43 | arch=flat_cruiser | test@0=1.2293 -> test@50=0.7838 | train@50=0.6835 | ||dw||_2=2.3335 | last_loss=0.4502
+2026-12-20 22:27:59 | INFO | seed=43 | arch=hill_climber | test@0=1.1467 -> test@50=0.7594 | train@50=0.6625 | ||dw||_2=2.0692 | last_loss=0.5818
+2026-12-20 22:28:00 | INFO | seed=43 | arch=quiet_neighborhood | test@0=1.1757 -> test@50=0.8080 | train@50=0.5903 | ||dw||_2=2.0522 | last_loss=0.3742
+2026-12-20 22:28:01 | INFO | seed=43 | arch=road_asphalt | test@0=1.3572 -> test@50=0.7786 | train@50=0.6977 | ||dw||_2=2.2561 | last_loss=0.4636
+2026-12-20 22:28:02 | INFO | seed=43 | arch=straight_flow | test@0=1.5131 -> test@50=0.8267 | train@50=0.4899 | ||dw||_2=2.5291 | last_loss=0.2388
+2026-12-20 22:28:04 | INFO | seed=43 | arch=trail_nature | test@0=1.2030 -> test@50=0.7473 | train@50=0.5676 | ||dw||_2=1.9460 | last_loss=0.3280
+2026-12-20 22:28:05 | INFO | seed=43 | arch=twisty_technical | test@0=1.1001 -> test@50=0.5978 | train@50=0.4829 | ||dw||_2=2.3797 | last_loss=0.2409
+2026-12-20 22:28:06 | INFO | seed=43 | arch=urban_grid_explorer | test@0=1.2724 -> test@50=0.8436 | train@50=0.6129 | ||dw||_2=2.1271 | last_loss=0.3695
+2026-12-20 22:28:07 | INFO | seed=44 | arch=chaos_sloppy_loop | test@0=1.9966 -> test@50=0.7591 | train@50=0.4476 | ||dw||_2=1.7014 | last_loss=0.2138
+2026-12-20 22:28:09 | INFO | seed=44 | arch=flat_cruiser | test@0=1.2293 -> test@50=0.8011 | train@50=0.7000 | ||dw||_2=2.1398 | last_loss=0.4459
+2026-12-20 22:28:10 | INFO | seed=44 | arch=hill_climber | test@0=1.1467 -> test@50=0.7847 | train@50=0.6387 | ||dw||_2=2.4255 | last_loss=0.4203
+2026-12-20 22:28:11 | INFO | seed=44 | arch=quiet_neighborhood | test@0=1.1757 -> test@50=0.7938 | train@50=0.6629 | ||dw||_2=1.8370 | last_loss=0.4603
+2026-12-20 22:28:12 | INFO | seed=44 | arch=road_asphalt | test@0=1.3572 -> test@50=0.8034 | train@50=0.6695 | ||dw||_2=2.3301 | last_loss=0.4926
+2026-12-20 22:28:13 | INFO | seed=44 | arch=straight_flow | test@0=1.5131 -> test@50=0.9653 | train@50=0.6055 | ||dw||_2=2.5210 | last_loss=0.4527
+2026-12-20 22:28:14 | INFO | seed=44 | arch=trail_nature | test@0=1.2030 -> test@50=0.6770 | train@50=0.4928 | ||dw||_2=2.3369 | last_loss=0.2467
+2026-12-20 22:28:15 | INFO | seed=44 | arch=twisty_technical | test@0=1.1001 -> test@50=0.6227 | train@50=0.4866 | ||dw||_2=2.3461 | last_loss=0.2637
+2026-12-20 22:28:17 | INFO | seed=44 | arch=urban_grid_explorer | test@0=1.2724 -> test@50=0.7441 | train@50=0.6430 | ||dw||_2=2.4263 | last_loss=0.3998
+2026-12-20 22:28:18 | INFO | seed=45 | arch=chaos_sloppy_loop | test@0=1.9966 -> test@50=0.6262 | train@50=0.7307 | ||dw||_2=2.0215 | last_loss=0.6476
+2026-12-20 22:28:19 | INFO | seed=45 | arch=flat_cruiser | test@0=1.2293 -> test@50=0.7553 | train@50=0.6259 | ||dw||_2=2.2040 | last_loss=0.4306
+2026-12-20 22:28:20 | INFO | seed=45 | arch=hill_climber | test@0=1.1467 -> test@50=0.7550 | train@50=0.6041 | ||dw||_2=2.0703 | last_loss=0.3337
+2026-12-20 22:28:22 | INFO | seed=45 | arch=quiet_neighborhood | test@0=1.1757 -> test@50=0.7341 | train@50=0.6165 | ||dw||_2=2.0827 | last_loss=0.4996
+2026-12-20 22:28:23 | INFO | seed=45 | arch=road_asphalt | test@0=1.3572 -> test@50=0.6922 | train@50=0.6185 | ||dw||_2=2.2766 | last_loss=0.3348
+2026-12-20 22:28:24 | INFO | seed=45 | arch=straight_flow | test@0=1.5131 -> test@50=0.7888 | train@50=0.5282 | ||dw||_2=2.6638 | last_loss=0.2897
+2026-12-20 22:28:25 | INFO | seed=45 | arch=trail_nature | test@0=1.2030 -> test@50=0.6743 | train@50=0.5600 | ||dw||_2=2.1433 | last_loss=0.3428
+2026-12-20 22:28:26 | INFO | seed=45 | arch=twisty_technical | test@0=1.1001 -> test@50=0.5685 | train@50=0.5457 | ||dw||_2=2.5541 | last_loss=0.3080
+2026-12-20 22:28:27 | INFO | seed=45 | arch=urban_grid_explorer | test@0=1.2724 -> test@50=0.7795 | train@50=0.7310 | ||dw||_2=2.2429 | last_loss=0.5481
+2026-12-20 22:28:28 | INFO | seed=46 | arch=chaos_sloppy_loop | test@0=1.9966 -> test@50=0.6736 | train@50=0.7760 | ||dw||_2=2.1338 | last_loss=0.6542
+2026-12-20 22:28:30 | INFO | seed=46 | arch=flat_cruiser | test@0=1.2293 -> test@50=0.8140 | train@50=0.6167 | ||dw||_2=2.4547 | last_loss=0.3674
+2026-12-20 22:28:31 | INFO | seed=46 | arch=hill_climber | test@0=1.1467 -> test@50=0.8595 | train@50=0.5208 | ||dw||_2=2.2684 | last_loss=0.2631
+2026-12-20 22:28:32 | INFO | seed=46 | arch=quiet_neighborhood | test@0=1.1757 -> test@50=0.7577 | train@50=0.7294 | ||dw||_2=1.9057 | last_loss=0.6313
+2026-12-20 22:28:33 | INFO | seed=46 | arch=road_asphalt | test@0=1.3572 -> test@50=0.8158 | train@50=0.5777 | ||dw||_2=2.1248 | last_loss=0.2989
+2026-12-20 22:28:34 | INFO | seed=46 | arch=straight_flow | test@0=1.5131 -> test@50=0.7385 | train@50=0.5298 | ||dw||_2=2.5791 | last_loss=0.4076
+2026-12-20 22:28:35 | INFO | seed=46 | arch=trail_nature | test@0=1.2030 -> test@50=0.7528 | train@50=0.5071 | ||dw||_2=2.1560 | last_loss=0.3052
+2026-12-20 22:28:37 | INFO | seed=46 | arch=twisty_technical | test@0=1.1001 -> test@50=0.5677 | train@50=0.4808 | ||dw||_2=2.2783 | last_loss=0.2509
+2026-12-20 22:28:38 | INFO | seed=46 | arch=urban_grid_explorer | test@0=1.2724 -> test@50=0.9369 | train@50=0.6946 | ||dw||_2=2.0443 | last_loss=0.4495
+2026-12-20 22:28:39 | INFO | Saved aggregated curves to output/finetune_curves/curves_aggregated.csv

@@ -1,0 +1,36 @@
+{
+  "best_epoch": 172,
+  "epochs_ran": 197,
+  "mean_rating_baseline": 3.285240411758423,
+  "val_baseline_rmse": 1.377541184425354,
+  "test_baseline_rmse": 1.386120080947876,
+  "val_mse": 1.826958179473877,
+  "val_rmse": 1.3516502380371094,
+  "val_mae": 1.1455562114715576,
+  "test_mse": 1.8447574377059937,
+  "test_rmse": 1.3582185506820679,
+  "test_mae": 1.1499508619308472,
+  "val_per_arch_rmse": {
+    "chaos_sloppy_loop": 1.9924356937408447,
+    "flat_cruiser": 1.2931642532348633,
+    "hill_climber": 1.2528165578842163,
+    "quiet_neighborhood": 1.1942758560180664,
+    "road_asphalt": 1.2838119268417358,
+    "straight_flow": 1.3191057443618774,
+    "trail_nature": 1.2859622240066528,
+    "twisty_technical": 1.1450854539871216,
+    "urban_grid_explorer": 1.2048128843307495
+  },
+  "test_per_arch_rmse": {
+    "chaos_sloppy_loop": 1.9965801239013672,
+    "flat_cruiser": 1.229323148727417,
+    "hill_climber": 1.1467458009719849,
+    "quiet_neighborhood": 1.1756744384765625,
+    "road_asphalt": 1.3572492599487305,
+    "straight_flow": 1.5130727291107178,
+    "trail_nature": 1.2030253410339355,
+    "twisty_technical": 1.1000937223434448,
+    "urban_grid_explorer": 1.2724084854125977
+  },
+  "checkpoint_path": "output/models/base_cpu/base_preferences_network.pt"
+}
