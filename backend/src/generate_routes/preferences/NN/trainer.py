@@ -10,7 +10,10 @@ import torch
 from torch import nn
 from torch.utils.data import DataLoader, TensorDataset
 
-from src.generate_routes.preferences.NN.config import FinetuneConfig, LossKind
+from src.generate_routes.preferences.NN.config import (
+    FinetuneConfig,
+    LossKind,
+)
 from src.generate_routes.preferences.NN.network import PreferencesNetwork, clone_state_dict_cpu
 
 
@@ -74,7 +77,7 @@ class UserTrainer:
         self.device = torch.device(self.config.device)
         self.model.to(self.device)
         self.model.eval()
-        self._criterion = self._build_loss()
+        self._loss_cache: dict[tuple[LossKind, float], nn.Module] = {}
 
     @contextmanager
     def _training_mode(self):
@@ -85,24 +88,34 @@ class UserTrainer:
         finally:
             self.model.eval()
 
-    def _build_loss(self) -> nn.Module:
-        """Instantiate the task loss configured in FinetuneConfig."""
-        loss_kind = LossKind(self.config.loss_kind)
+    def _build_loss(self, cfg: FinetuneConfig) -> nn.Module:
+        """Instantiate and cache the configured task loss."""
+        loss_kind = LossKind(cfg.loss_kind)
+        cache_key = (loss_kind, float(cfg.huber_beta))
+        cached = self._loss_cache.get(cache_key)
+        if cached is not None:
+            return cached
+
         if loss_kind == LossKind.HUBER:
-            return nn.SmoothL1Loss(beta=self.config.huber_beta)
-        if loss_kind == LossKind.MSE:
-            return nn.MSELoss()
-        if loss_kind == LossKind.MAE:
-            return nn.L1Loss()
-        raise ValueError(f"Unsupported loss_kind: {self.config.loss_kind}")
+            criterion: nn.Module = nn.SmoothL1Loss(beta=cfg.huber_beta)
+        elif loss_kind == LossKind.MSE:
+            criterion = nn.MSELoss()
+        elif loss_kind == LossKind.MAE:
+            criterion = nn.L1Loss()
+        else:
+            raise ValueError(f"Unsupported loss_kind: {cfg.loss_kind}")
+
+        self._loss_cache[cache_key] = criterion
+        return criterion
 
     def resolve_regime(self, total_ratings_count: int) -> TrainingRegime:
         """Map total rating count N to the fine-tuning regime."""
-        if total_ratings_count < self.config.min_samples_to_train_skip_only:
+        cfg = self.config
+        if total_ratings_count < cfg.min_samples_to_train_skip_only:
             return TrainingRegime.COLD_START
-        if total_ratings_count < self.config.min_samples_to_train_skip_plus_mlp_head:
+        if total_ratings_count < cfg.min_samples_to_train_skip_plus_mlp_head:
             return TrainingRegime.SKIP_ONLY
-        if total_ratings_count < self.config.min_samples_to_train_full_model:
+        if total_ratings_count < cfg.min_samples_to_train_full_model:
             return TrainingRegime.SKIP_PLUS_MLP_HEAD
         return TrainingRegime.FULL_MODEL
 
@@ -114,12 +127,13 @@ class UserTrainer:
     def _build_optimizer(
         self,
         total_ratings_count: int,
+        cfg: FinetuneConfig,
     ) -> tuple[torch.optim.Optimizer | None, TrainingRegime]:
         """Freeze all parameters, unfreeze the regime-specific subset, and return AdamW."""
         regime = self.resolve_regime(total_ratings_count)
         self._freeze_all()
 
-        lr_cfg = self.config.regime_lr
+        lr_cfg = cfg.regime_lr
         match regime:
             case TrainingRegime.COLD_START:
                 return None, regime
@@ -145,7 +159,7 @@ class UserTrainer:
                 param_groups.append(
                     {
                         "params": params,
-                        "lr": self.config.base_lr * target.lr_scale,
+                        "lr": cfg.base_lr * target.lr_scale,
                         "weight_decay": 0.0,
                     }
                 )
@@ -155,9 +169,9 @@ class UserTrainer:
 
         return torch.optim.AdamW(param_groups), regime
 
-    def _compute_l2_sp_loss(self) -> torch.Tensor:
+    def _compute_l2_sp_loss(self, cfg: FinetuneConfig) -> torch.Tensor:
         """Compute L2 starting-point penalty against anchor weights theta_0."""
-        l2_sp = self.config.l2_sp
+        l2_sp = cfg.l2_sp
         if l2_sp.weight <= 0.0:
             return torch.tensor(0.0, device=self.device)
 
@@ -182,6 +196,7 @@ class UserTrainer:
         self,
         history: Sequence[RatingRecord],
         last_processed_seq: int,
+        cfg: FinetuneConfig,
     ) -> tuple[list[RatingRecord], int, int]:
         """
         Select records for incremental training: new records (> last_processed_seq)
@@ -199,7 +214,7 @@ class UserTrainer:
             return [], 0, max_seq_seen
 
         prior_records = [r for r in ordered if r.seq_num <= last_processed_seq]
-        k = max(self.config.replay.window_size, 0)
+        k = max(cfg.replay.window_size, 0)
         replay_slice = prior_records[-k:] if k > 0 else []
 
         by_seq = {r.seq_num: r for r in replay_slice}
@@ -213,6 +228,7 @@ class UserTrainer:
         self,
         records: Sequence[RatingRecord],
         expected_dim: int,
+        cfg: FinetuneConfig,
         generator: torch.Generator | None = None,
     ) -> DataLoader:
         vectors: list[np.ndarray] = []
@@ -230,11 +246,11 @@ class UserTrainer:
         x_tensor = torch.from_numpy(np.stack(vectors, axis=0))
         y_tensor = torch.tensor(targets, dtype=torch.float32)
         dataset = TensorDataset(x_tensor, y_tensor)
-        effective_batch = min(max(self.config.batch_size, 1), len(records))
+        effective_batch = min(max(cfg.batch_size, 1), len(records))
         return DataLoader(
             dataset,
             batch_size=effective_batch,
-            shuffle=self.config.shuffle_replay,
+            shuffle=cfg.shuffle_replay,
             generator=generator,
         )
 
@@ -247,15 +263,20 @@ class UserTrainer:
         feature_cols = tuple(self.model.config.feature_cols)
         expected_dim = len(feature_cols)
         total_ratings_count = max(user_state.total_ratings_count, len(history))
+        cfg = self.config
 
         selected, new_count, next_seq = self._build_replay_records(
             history=history,
             last_processed_seq=user_state.last_processed_seq,
+            cfg=cfg,
         )
 
-        optimizer, regime = self._build_optimizer(total_ratings_count=total_ratings_count)
+        optimizer, regime = self._build_optimizer(
+            total_ratings_count=total_ratings_count,
+            cfg=cfg,
+        )
 
-        if optimizer is None or new_count < self.config.replay.min_new_batch_to_train or not selected:
+        if optimizer is None or new_count < cfg.replay.min_new_batch_to_train or not selected:
             return FinetuneResult(
                 trained=False,
                 regime=regime,
@@ -267,14 +288,17 @@ class UserTrainer:
                 history=[],
             )
 
+        criterion = self._build_loss(cfg)
+
         generator = None
-        if self.config.seed is not None:
+        if cfg.seed is not None:
             generator = torch.Generator(device="cpu")
-            generator.manual_seed(self.config.seed + next_seq)
+            generator.manual_seed(cfg.seed + next_seq)
 
         loader = self._records_to_loader(
             records=selected,
             expected_dim=expected_dim,
+            cfg=cfg,
             generator=generator,
         )
 
@@ -282,15 +306,15 @@ class UserTrainer:
         train_history: list[dict[str, float]] = []
 
         with self._training_mode():
-            for epoch in range(1, self.config.epochs + 1):
-                if self.config.max_steps is not None and steps_used >= self.config.max_steps:
+            for epoch in range(1, cfg.epochs + 1):
+                if cfg.max_steps is not None and steps_used >= cfg.max_steps:
                     break
 
                 epoch_loss = 0.0
                 epoch_steps = 0
 
                 for batch_x, batch_y in loader:
-                    if self.config.max_steps is not None and steps_used >= self.config.max_steps:
+                    if cfg.max_steps is not None and steps_used >= cfg.max_steps:
                         break
 
                     x = batch_x.to(device=self.device, dtype=torch.float32)
@@ -298,13 +322,13 @@ class UserTrainer:
 
                     optimizer.zero_grad(set_to_none=True)
                     preds = self.model(x)
-                    task_loss = self._criterion(preds, y)
-                    sp_loss = self._compute_l2_sp_loss()
+                    task_loss = criterion(preds, y)
+                    sp_loss = self._compute_l2_sp_loss(cfg)
                     loss = task_loss + sp_loss
 
                     loss.backward()
-                    if self.config.grad_clip_norm > 0.0:
-                        torch.nn.utils.clip_grad_norm_(self.model.parameters(), self.config.grad_clip_norm)
+                    if cfg.grad_clip_norm > 0.0:
+                        torch.nn.utils.clip_grad_norm_(self.model.parameters(), cfg.grad_clip_norm)
                     optimizer.step()
 
                     epoch_loss += float(loss.detach().cpu().item())
