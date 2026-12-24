@@ -25,6 +25,7 @@ from src.generate_routes.algorithm.vns.vns_params import VNSParams
 from src.generate_routes.data.generated_route_variant import GeneratedRouteVariant
 from src.generate_routes.graph_builder.graph_builder import GraphBuilder
 from src.generate_routes.graph_builder.graph_converter import GraphConverter
+from src.generate_routes.preferences.preferences_service import PreferencesService
 from src.generate_routes.preferences.vectorizer import Vectorizer
 from src.generate_routes.preferences.vectorizer_params import VectorizerParams
 from src.generate_routes.worker_app import REDIS_URL, celery_app, ws_channel_prefix, ws_state_key_prefix
@@ -46,8 +47,8 @@ def update_task_state(task_id: str, payload: TaskState, r: redis.Redis):
 
 def _to_calculated_variant_dto(
     variant: GeneratedRouteVariant,
+    preferences_score: float = 0.0,
 ) -> CalculatedVariantDTO:
-    # MapLibre GeoJSON coordinates standard: [longitude, latitude]
     coordinates = [[pt.longitude, pt.latitude] for pt in variant.reconstructed_points]
     return CalculatedVariantDTO(
         variant_index=variant.variant_index,
@@ -58,7 +59,7 @@ def _to_calculated_variant_dto(
             "coordinates": coordinates,
         },
         features=variant.attributes.to_feature_dict(),
-        preferences_score=0
+        preferences_score=preferences_score,
     )
 
 
@@ -113,7 +114,7 @@ def generate_route_task(self, payload_dict: dict) -> None:
 
         # --- 3. GENERATING ROUTES ---
         total_variants = 5
-        calculated_variants: list[CalculatedVariantDTO] = []
+        generated_variants: list[GeneratedRouteVariant] = []
 
         for route_idx in range(1, total_variants + 1):
             update_task_state(
@@ -131,22 +132,32 @@ def generate_route_task(self, payload_dict: dict) -> None:
                 checkpoint_radius_m=radius_meters,
                 target_distance_m=target_distance_meters,
             )
-
             if variant is None:
                 logger.warning(f"Variant #{route_idx} could not find a valid loop.")
                 continue
 
-            calculated_variants.append(_to_calculated_variant_dto(variant))
+            generated_variants.append(variant)
 
-        if not calculated_variants:
+        if not generated_variants:
             raise RuntimeError("Failed to generate any valid route variant for given parameters.")
 
         # --- 4. Preferences ---
 
-
-
+        preferences_service = PreferencesService()
+        preferences_scores = preferences_service.score_sync(
+            user_id=payload.user_id,
+            variants=generated_variants,
+        )
+        preferences_scores = preferences_service.score_sync(
+            user_id=payload.user_id,
+            variants=generated_variants,
+        )
 
         # --- 5. SAVE TO DATABASE (with attributes) ---
+        calculated_variants = [
+            _to_calculated_variant_dto(variant, preferences_score=score)
+            for variant, score in zip(generated_variants, preferences_scores, strict=True)
+        ]
         save_route_variants_sync(
             task_id=task_id,
             user_id=payload.user_id,

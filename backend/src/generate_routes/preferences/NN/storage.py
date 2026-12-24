@@ -7,7 +7,7 @@ from pathlib import Path
 import torch
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from src.database.queries.preferences_models import (
+from src.database.query.preferences_models import (
     get_preferences_model_by_user_id,
     upsert_preferences_model,
 )
