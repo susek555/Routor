@@ -8,7 +8,7 @@ from src.api.services.auth_service import AuthService, CurrentUser
 from src.api.services.routes_service import RouteService
 from src.database.database import DbSession
 from src.database.query.route import get_route_variants_by_task_id
-from src.database.schemas.route import RouteVariantResponse, TaskRouteVariantsResponse
+from src.api.data.routes_get_response import RouteVariantResponse, TaskRouteVariantsResponse
 
 logger = logging.getLogger(__name__)
 routes_router = APIRouter(

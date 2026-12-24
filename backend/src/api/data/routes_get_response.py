@@ -1,4 +1,3 @@
-from datetime import datetime
 from typing import Any
 from uuid import UUID
 
@@ -10,9 +9,8 @@ class RouteVariantResponse(BaseModel):
     variant_index: int
     distance_meters: int
     fitness_score: float
+    preferences_score: float
     geojson: dict[str, Any]
-    created_at: datetime
-    expires_at: datetime
 
     model_config = ConfigDict(from_attributes=True)
 
