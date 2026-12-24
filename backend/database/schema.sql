@@ -57,21 +57,13 @@ CREATE TABLE IF NOT EXISTS route_ratings (
 CREATE INDEX IF NOT EXISTS ix_route_ratings_user_id ON route_ratings (user_id);
 
 
--- -- 5. USER_MODELS
--- CREATE TABLE IF NOT EXISTS user_models (
---     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
---     user_id UUID REFERENCES users(id) ON DELETE CASCADE,
---     file_path VARCHAR(255) NOT NULL,
---     training_samples_count INTEGER NOT NULL DEFAULT 0,
---     updated_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
---     CONSTRAINT uq_user_models_user_id UNIQUE NULLS NOT DISTINCT (user_id)
--- );
-
--- -- Base model
--- INSERT INTO user_models (user_id, file_path, training_samples_count)
--- VALUES (
---     NULL,
---     '/app/ml_models/global_weights.pt',
---     0
--- )
--- ON CONFLICT (user_id) DO NOTHING;
+-- 5. PREFERENCES_MODELS
+CREATE TABLE IF NOT EXISTS preferences_models (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    last_processed_seq BIGINT NOT NULL DEFAULT 0,
+    weights_blob BYTEA NOT NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT uq_preferences_models_user_id UNIQUE (user_id)
+);

@@ -46,7 +46,6 @@ def update_task_state(task_id: str, payload: TaskState, r: redis.Redis):
 
 def _to_calculated_variant_dto(
     variant: GeneratedRouteVariant,
-    preferences_score: float,
 ) -> CalculatedVariantDTO:
     # MapLibre GeoJSON coordinates standard: [longitude, latitude]
     coordinates = [[pt.longitude, pt.latitude] for pt in variant.reconstructed_points]
@@ -59,7 +58,7 @@ def _to_calculated_variant_dto(
             "coordinates": coordinates,
         },
         features=variant.attributes.to_feature_dict(),
-        preferences_score=float(preferences_score),
+        preferences_score=0
     )
 
 
@@ -142,7 +141,12 @@ def generate_route_task(self, payload_dict: dict) -> None:
         if not calculated_variants:
             raise RuntimeError("Failed to generate any valid route variant for given parameters.")
 
-        # --- 4 & 5. SAVE TO DATABASE (with attributes) ---
+        # --- 4. Preferences ---
+
+
+
+
+        # --- 5. SAVE TO DATABASE (with attributes) ---
         save_route_variants_sync(
             task_id=task_id,
             user_id=payload.user_id,
