@@ -142,6 +142,7 @@ def generate_route_task(self, payload_dict: dict) -> None:
             raise RuntimeError("Failed to generate any valid route variant for given parameters.")
 
         # --- 4. Preferences ---
+        update_task_state(task_id, TaskState(state=TaskStateEnum.INCLUDING_PREFERENCES), r)
 
         preferences_service = PreferencesService()
         preferences_scores = preferences_service.score_sync(
