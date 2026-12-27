@@ -1,4 +1,5 @@
 import logging
+from pathlib import Path
 
 import redis
 
@@ -25,6 +26,7 @@ from src.generate_routes.algorithm.vns.vns_params import VNSParams
 from src.generate_routes.data.generated_route_variant import GeneratedRouteVariant
 from src.generate_routes.graph_builder.graph_builder import GraphBuilder
 from src.generate_routes.graph_builder.graph_converter import GraphConverter
+from src.generate_routes.preferences.normalizer import FeatureNormalizer
 from src.generate_routes.preferences.preferences_service import PreferencesService
 from src.generate_routes.preferences.vectorizer import Vectorizer
 from src.generate_routes.preferences.vectorizer_params import VectorizerParams
@@ -101,7 +103,11 @@ def generate_route_task(self, payload_dict: dict) -> None:
             converter=converter,
             snapper=snapper,
         )
-        vectorizer = Vectorizer(params=VectorizerParams(), calc=dist_calc)
+        normalizer = FeatureNormalizer.from_json_file(
+            Path("configs/normalization_bounds_12f.json"),
+            clip=True,
+        )
+        vectorizer = Vectorizer(params=VectorizerParams(), calc=dist_calc, normalizer=normalizer)
         generator_params = RouteVariantGeneratorParams(
             vns_params=VNSParams(target_distance=target_distance_meters),
             evaluator_params=EvaluatorParams(),

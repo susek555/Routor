@@ -8,6 +8,7 @@ import numpy as np
 from src.generate_routes.algorithm.common_utils import AreaDistanceCalculator, get_heading_rad
 from src.generate_routes.data.map import Map
 from src.generate_routes.data.route_attributes import RouteAttributes, RouteFeature
+from src.generate_routes.preferences.normalizer import FeatureNormalizer
 from src.generate_routes.preferences.vectorizer_params import VectorizerParams
 
 logger = logging.getLogger(__name__)
@@ -20,9 +21,12 @@ class Vectorizer:
     STEPS_HIGHWAYS = frozenset({"steps"})
     SMOOTH_KERNEL = np.array([0.25, 0.5, 0.25], dtype=np.float64)
 
-    def __init__(self, params: VectorizerParams, calc: AreaDistanceCalculator):
+    def __init__(self, params: VectorizerParams
+                 , calc: AreaDistanceCalculator
+                 , normalizer: FeatureNormalizer | None = None) -> None:
         self.params = params
         self.calc = calc
+        self.normalizer = normalizer
 
     def vectorize(
         self,
@@ -44,7 +48,9 @@ class Vectorizer:
 
     def normalize(self, attributes: RouteAttributes) -> RouteAttributes:
         """Placeholder for feature normalization once real-world data distribution is available."""
-        return attributes
+        if self.normalizer is None:
+            return attributes
+        return self.normalizer.normalize_attributes(attributes)
 
     def _compute_raw_metrics(
         self,

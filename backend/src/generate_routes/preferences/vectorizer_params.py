@@ -1,18 +1,4 @@
-from dataclasses import dataclass, field
-
-# TODO: values to be revisited after analyzing the distribution of features in the training dataset
-
-def _default_norm_caps() -> dict[str, float]:
-    return {
-        "dist_err_rel": 0.50,
-        "elevation_gain_per_km": 80.0,
-        "max_grade_abs": 0.15,
-        "turn_rad_per_km": 12.0,
-        "overlap_ratio": 0.25,
-        "hw_changes_per_km": 8.0,
-        "loop_area_per_km": 2.0,
-        "loop_compactness": 1.0,
-    }
+from dataclasses import dataclass
 
 
 @dataclass(frozen=True)
@@ -39,5 +25,3 @@ class VectorizerParams:
     meters_per_km: float = 1000.0
     m2_per_km2: float = 1_000_000.0
     eps: float = 1e-6
-
-    norm_caps: dict[str, float] = field(default_factory=_default_norm_caps)

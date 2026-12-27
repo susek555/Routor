@@ -11,8 +11,6 @@ logger = logging.getLogger(__name__)
 
 
 class RouteService:
-    """Dispatches route generation jobs to the Celery worker."""
-
     @staticmethod
     def dispatch(payload: TaskPayload, user_id: uuid.UUID | str) -> str:
         """Schedules route generation with user context included in the task payload."""
@@ -27,3 +25,6 @@ class RouteService:
         except OperationalError as exc:
             logger.error(f"Celery broker unavailable: {exc}")
             raise ServiceUnavailableError("Message broker is unreachable.") from exc
+
+    # @staticmethod
+    # def
