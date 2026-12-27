@@ -2,7 +2,7 @@ import os
 import uuid
 from datetime import UTC, datetime, timedelta
 
-from sqlalchemy import select
+from sqlalchemy import delete, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from src.database.database import get_sync_db
 from src.database.dto.route import CalculatedVariantDTO
@@ -60,3 +60,22 @@ async def get_route_variants_by_task_id(
 
     result = await session.execute(stmt)
     return list(result.scalars().all())
+
+async def get_route_variant_by_id(
+    session: AsyncSession,
+    variant_id: uuid.UUID,
+) -> RouteVariant | None:
+    """Fetches a RouteVariant by UUID."""
+    stmt = select(RouteVariant).where(RouteVariant.id == variant_id)
+    result = await session.execute(stmt)
+    return result.scalar_one_or_none()
+
+
+async def delete_route_variants_by_task_id(
+    session: AsyncSession,
+    task_id: str,
+) -> int:
+    """Deletes all RouteVariant records belonging to the given task_id."""
+    stmt = delete(RouteVariant).where(RouteVariant.task_id == task_id)
+    result = await session.execute(stmt)
+    return int(result.rowcount or 0)

@@ -16,6 +16,12 @@ class NoRouteVariantsFoundError(Exception):
         super().__init__(self.message)
 
 
+class RouteVariantNotFoundError(Exception):
+    def __init__(self, message: str = "Route variant not found or expired"):
+        self.message = message
+        super().__init__(self.message)
+
+
 class UsernameAlreadyExistsError(Exception):
     def __init__(self, message: str = "Username is already taken"):
         self.message = message

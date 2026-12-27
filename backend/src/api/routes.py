@@ -45,3 +45,13 @@ async def get_task_routes(
         total_variants=len(variants),
         variants=[RouteVariantResponse.model_validate(v) for v in variants],
     )
+
+
+@routes_router.post(
+    "/pick/{variant_id}",
+    response_model=str,
+    status_code=status.HTTP_200_OK,
+)
+async def pick_route_variant(variant_id: str, db: DbSession) -> str:
+    """Allows the user to select a preferred route variant, returning a unique rating identifier."""
+    return RouteService.pick(variant_id)
