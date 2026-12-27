@@ -8,7 +8,7 @@ from src.api.data.task_payload import TaskPayload
 from src.api.exceptions.exceptions import ServiceUnavailableError, RouteVariantNotFoundError
 from src.database.database import DbSession
 from src.database.query.route import delete_route_variants_by_task_id, get_route_variant_by_id
-from src.database.query.route_ratings import create_route_rating_from_variant
+from src.database.query.route_ratings import create_route_rating_from_variant, get_latest_seq_num_for_user, get_route_rating_by_id, update_route_rating_by_id
 from src.generate_routes.task import generate_route_task
 
 logger = logging.getLogger(__name__)
@@ -56,3 +56,26 @@ class RouteService:
         await delete_route_variants_by_task_id(session=db, task_id=task_id)
         await db.commit()
         return str(rating_id)
+
+    @staticmethod
+    async def rate(
+        rating_id: uuid.UUID,
+        rating_value: int,
+        db: AsyncSession,
+    ) -> None:
+        rating_obj = await get_route_rating_by_id(session=db, rating_id=rating_id)
+        if rating_obj is None:
+            raise RouteVariantNotFoundError(f"Route rating {rating_id} not found.")
+
+        next_seq_num: int | None = None
+        if rating_obj.seq_num is None:
+            next_seq_num = await get_latest_seq_num_for_user(session=db, user_id=rating_obj.user_id) + 1
+
+        await update_route_rating_by_id(
+            session=db,
+            rating_id=rating_id,
+            rating=rating_value,
+            seq_num=next_seq_num,
+        )
+
+        await db.commit()

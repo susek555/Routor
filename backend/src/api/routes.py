@@ -1,6 +1,8 @@
 import logging
+from pathlib import Path
 
-from fastapi import APIRouter, Depends, status
+from celery import uuid
+from fastapi import APIRouter, Body, Depends, status
 
 from src.api.data.route_generation_response import RouteGenerationResponse
 from src.api.data.routes_get_response import RouteVariantResponse, TaskRouteVariantsResponse
@@ -55,3 +57,20 @@ async def get_task_routes(
 async def pick_route_variant(variant_id: str, db: DbSession) -> str:
     """Allows the user to select a preferred route variant, returning a unique rating identifier."""
     return RouteService.pick(variant_id)
+
+
+@routes_router.put(
+    "/rate/{rating_id}",
+    status_code=status.HTTP_204_NO_CONTENT,
+)
+async def rate_route(
+    db: DbSession,
+    rating_id: uuid.UUID = Path(...),
+    rating: int = Body(..., ge=1, le=5, embed=True),
+) -> None:
+    """Creates initial sequence number and rating, or updates an existing rating."""
+    await RouteService.rate(
+        rating_id=rating_id,
+        rating_value=rating,
+        db=db,
+    )

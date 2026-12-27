@@ -47,13 +47,17 @@ async def update_route_rating_by_id(
     session: AsyncSession,
     rating_id: uuid.UUID,
     rating: int,
-    seq_num: int,
+    seq_num: int | None = None,
 ) -> RouteRating | None:
-    """Updates rating and seq_num for the given RouteRating UUID."""
+    """Updates rating and optionally sets seq_num when provided."""
+    values: dict[str, int] = {"rating": rating}
+    if seq_num is not None:
+        values["seq_num"] = seq_num
+
     stmt = (
         update(RouteRating)
         .where(RouteRating.id == rating_id)
-        .values(rating=rating, seq_num=seq_num)
+        .values(**values)
         .returning(RouteRating)
     )
     result = await session.execute(stmt)
