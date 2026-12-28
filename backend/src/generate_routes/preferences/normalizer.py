@@ -25,7 +25,7 @@ class FeatureBound:
 
         val = math.log1p(max(0.0, value)) if self.log1p else value
         span = self.p_high - self.p_low
-        if abs(span) < 1e-12:
+        if abs(span) < 1e-12:  # noqa: PLR2004
             scaled = 0.5
         else:
             scaled = (val - self.p_low) / span
@@ -105,7 +105,7 @@ class FeatureNormalizer:
             if bound.log1p:
                 series = np.log1p(series.clip(lower=0.0))
             span = bound.p_high - bound.p_low
-            if abs(span) < 1e-12:
+            if abs(span) < 1e-12:  # noqa: PLR2004
                 scaled = pd.Series(0.5, index=df.index, dtype=float)
             else:
                 scaled = (series - bound.p_low) / span

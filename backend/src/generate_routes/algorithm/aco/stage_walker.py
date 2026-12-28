@@ -114,7 +114,9 @@ class StageWalker:
         dist_to_dest = self.dist_calc.distance(coord_curr, coord_dest)
 
         if dist_to_dest < self.params.approach_zone_radius_meters:
-            progress_moves = [v for v in valid_moves if self.dist_calc.distance(self._get_coord(graph, v), coord_dest) < dist_to_dest]
+            progress_moves = [
+                v for v in valid_moves if self.dist_calc.distance(self._get_coord(graph, v), coord_dest) < dist_to_dest
+            ]
             if progress_moves:
                 return progress_moves
 

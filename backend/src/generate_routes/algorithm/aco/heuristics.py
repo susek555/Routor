@@ -2,10 +2,10 @@ import math
 
 from src.generate_routes.algorithm.aco.utils.heuristics import BudgetParams
 from src.generate_routes.algorithm.common_utils import (
+    AreaDistanceCalculator,
     get_heading_rad,
     get_min_edge_length,
     get_node_coords,
-    AreaDistanceCalculator
 )
 from src.generate_routes.data.map import Map
 

@@ -176,12 +176,12 @@ def generate_route_task(self, payload_dict: dict) -> None:
         update_task_state(task_id, TaskState(state=TaskStateEnum.COMPLETED), r)
 
         # --- 7. PUSH NOTIFICATION (FIREBASE) ---
-        # if payload.fcm_token:
-        #     send_push_notification(
-        #         fcm_token=payload.fcm_token,
-        #         title="Trasy są gotowe!",
-        #         body=f"Wygenerowano {len(calculated_variants)} alternatywnych propozycji treningu.",
-        #     )
+        if payload.fcm_token:
+            send_push_notification(
+                fcm_token=payload.fcm_token,
+                title="Routes are ready!",
+                body=f"Generated {len(calculated_variants)} alternative training proposals.",
+            )
 
         logger.info(f"Route task {task_id} completed. Generated {len(calculated_variants)} routes.")
 
