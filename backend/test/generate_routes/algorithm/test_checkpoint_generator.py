@@ -17,17 +17,17 @@ class TestCheckpointsGeneratorExecutionFlow:
     @patch.object(CheckpointsGenerator, "_meters_to_geopoint")
     @patch(f"{MODULE_PATH}.random.randint")
     @patch(f"{MODULE_PATH}.random.uniform")
-    @patch.object(CheckpointsGenerator, "_sample_fat_tail")
+    @patch.object(CheckpointsGenerator, "_sample_fat_tail_positive")
     def test_generate_checkpoints_execution_flow_counter_clockwise(
         self,
-        mock_sample_fat_tail,
+        mock_sample_fat_tail_positive,
         mock_random_uniform,
         mock_random_randint,
         mock_meters_to_geopoint,
         center_point,
     ):
         """Verifies deterministic math steps, centroid sorting, and forward cycle traversal."""
-        mock_sample_fat_tail.return_value = 1.0  # noise = 0.0, r_norm = 0.55
+        mock_sample_fat_tail_positive.return_value = 1.0
         # 1. theta_center, 2. alpha_cloud, 3. aspect_ratio, 4. base_sector_angle, 5-7. sector angle_offsets
         mock_random_uniform.side_effect = [
             0.0,  # theta_center -> east
@@ -50,7 +50,7 @@ class TestCheckpointsGeneratorExecutionFlow:
         radius = 1000.0
         results = CheckpointsGenerator.generate_checkpoints(center_point, radius)
 
-        assert mock_sample_fat_tail.call_count == 4  # 1 for center distance + 3 for sector radii
+        assert mock_sample_fat_tail_positive.call_count == 4  # 1 for center distance + 3 for sector radii
         assert mock_random_uniform.call_count == 7
         assert mock_meters_to_geopoint.call_count == 3
         assert len(results) == 3
@@ -58,16 +58,16 @@ class TestCheckpointsGeneratorExecutionFlow:
 
     @patch(f"{MODULE_PATH}.random.randint")
     @patch(f"{MODULE_PATH}.random.uniform")
-    @patch.object(CheckpointsGenerator, "_sample_fat_tail")
+    @patch.object(CheckpointsGenerator, "_sample_fat_tail_positive")
     def test_generate_checkpoints_reverses_order_when_clockwise(
         self,
-        mock_sample_fat_tail,
+        mock_sample_fat_tail_positive,
         mock_random_uniform,
         mock_random_randint,
         center_point,
     ):
         """Verifies that selecting randint=1 reverses the traversal sequence (clockwise)."""
-        mock_sample_fat_tail.return_value = 1.0
+        mock_sample_fat_tail_positive.return_value = 1.0
         mock_random_uniform.side_effect = [0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0]
 
         # First run: CCW order (randint = 0)
@@ -106,11 +106,32 @@ class TestCheckpointsGeneratorUnitAndIntegration:
         assert point_east.latitude == pytest.approx(center_point.latitude, rel=1e-6)
         assert point_east.longitude == pytest.approx(center_point.longitude + expected_lon_diff, rel=1e-6)
 
-    def test_sample_fat_tail_bounds(self):
-        """Verifies that fat tail sampling remains strictly clipped within [0.2, 2.5]."""
-        samples = [CheckpointsGenerator._sample_fat_tail(df=3.0) for _ in range(100)]
-        assert all(0.2 <= s <= 2.5 for s in samples)
-        assert all(isinstance(s, float) for s in samples)
+    @patch(f"{MODULE_PATH}.np.random.standard_t")
+    def test_sample_fat_tail_positive_applies_abs_and_scale(self, mock_standard_t):
+        """Verifies positive heavy-tailed sampling applies absolute value and scale factor."""
+        mock_standard_t.side_effect = [-2.5, 1.5]
+
+        first = CheckpointsGenerator._sample_fat_tail_positive(df=3.0, scale=0.5)
+        second = CheckpointsGenerator._sample_fat_tail_positive(df=3.0, scale=2.0)
+
+        assert first == pytest.approx(1.25)
+        assert second == pytest.approx(3.0)
+        mock_standard_t.assert_any_call(df=3.0)
+
+    def test_squash_to_range_bounds_and_center(self):
+        """Verifies smooth squashing hits midpoint at center and stays within [low, high] under extremes."""
+        low, high, center = 0.35, 0.70, 1.0
+        mid = 0.5 * (low + high)
+
+        assert CheckpointsGenerator._squash_to_range(center, low, high, center=center) == pytest.approx(mid)
+
+        # Moderate values stay strictly inside (low, high)
+        assert low < CheckpointsGenerator._squash_to_range(center - 2.0, low, high, center=center) < mid
+        assert mid < CheckpointsGenerator._squash_to_range(center + 2.0, low, high, center=center) < high
+
+        # Extreme values saturate to low/high up to float rounding
+        assert CheckpointsGenerator._squash_to_range(-1e6, low, high, center=center) == pytest.approx(low, abs=1e-12)
+        assert CheckpointsGenerator._squash_to_range(1e6, low, high, center=center) == pytest.approx(high, abs=1e-12)
 
     def test_generate_checkpoints_real_coords_integration(self, center_point):
         """Integration test validating output shape, types, and distance envelopes."""

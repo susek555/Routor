@@ -2,8 +2,8 @@ from unittest.mock import patch
 
 import networkx as nx
 import pytest
-from src.generate_routes.data.geo_point import GeoPoint
 from src.generate_routes.algorithm.snapper import Snapper
+from src.generate_routes.data.geo_point import GeoPoint
 
 MODULE_PATH = Snapper.__module__
 

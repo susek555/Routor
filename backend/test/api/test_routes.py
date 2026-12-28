@@ -7,7 +7,7 @@ import src.api.auth as auth_module
 import src.api.routes as routes_module
 from fastapi import FastAPI, status
 from httpx import ASGITransport, AsyncClient
-from src.api.auth import router as auth_router
+from src.api.auth import auth_router
 from src.api.exceptions.exceptions import (
     InvalidCredentialsError,
     UsernameAlreadyExistsError,

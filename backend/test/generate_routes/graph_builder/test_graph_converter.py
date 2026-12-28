@@ -29,13 +29,7 @@ def linear_corridor_map():
 
 @pytest.fixture
 def dead_end_map():
-    """Builds a T-junction graph where node 2 is a 3-way junction.
-
-    Topology:
-      1 <-> 2 (short dead-end stub: length=30.0 < threshold 50.0)
-      3 <-> 2 <-> 4 (main thoroughfare: 200.0m each side)
-    Node 2 has degree 3, making it a true junction.
-    """
+    """Builds a T-junction graph where node 2 is a 3-way junction with a short stub at node 1."""
     graph = nx.MultiDiGraph()
     for n, (lon, lat) in enumerate([(21.0, 52.0), (21.1, 52.1), (21.2, 52.2), (21.3, 52.3)], start=1):
         graph.add_node(n, x=lon, y=lat)
@@ -64,7 +58,6 @@ class TestGraphConverterExecutionFlow:
         empty_map,
     ):
         """Verifies simplification pipeline sequence and private edge pruning."""
-        # Set up a graph containing one private driveway and one public road
         empty_map.add_node(1, x=21.0, y=52.0)
         empty_map.add_node(2, x=21.1, y=52.1)
         empty_map.add_node(3, x=21.2, y=52.2)
@@ -108,7 +101,6 @@ class TestGraphConverterIntegration:
         converter = GraphConverter(original_map=linear_corridor_map)
         simplified = converter.convert_graph_to_algorithm()
 
-        # Nodes 2 and 3 should be contracted away, leaving only terminals 1 and 4
         assert set(simplified.nodes) == {1, 4}
         assert simplified.has_edge(1, 4)
 
@@ -119,7 +111,6 @@ class TestGraphConverterIntegration:
     def test_protected_nodes_prevent_contraction(self, linear_corridor_map):
         """Protected nodes must remain intact regardless of their topological degree."""
         converter = GraphConverter(original_map=linear_corridor_map)
-        # Protecting node 2 splits the corridor into 1 -> 2 and 2 -> 4
         simplified = converter.convert_graph_to_algorithm(protected_nodes={2})
 
         assert 2 in simplified.nodes
@@ -128,52 +119,50 @@ class TestGraphConverterIntegration:
 
     def test_private_and_service_edges_filtering(self, empty_map):
         """Ensures access and service attributes filter out restricted road segments."""
-        # Nodes 1, 2, and 3 forming a protected loop so valid segments survive dead-end pruning
         empty_map.add_node(1, x=21.0, y=52.0)
         empty_map.add_node(2, x=21.1, y=52.1)
         empty_map.add_node(3, x=21.2, y=52.2)
 
-        # Restricted access edges between 1 and 2
         empty_map.add_edge(1, 2, key=0, access="private", length=100.0)
         empty_map.add_edge(1, 2, key=1, access=["permissive", "private"], length=100.0)
         empty_map.add_edge(1, 2, key=2, service="parking_aisle", length=100.0)
         empty_map.add_edge(1, 2, key=3, service="driveway", length=100.0)
-
-        # Public edge that should survive filtering
         empty_map.add_edge(1, 2, key=4, access="public", length=100.0)
 
-        # Closing cycle so edges are part of a loop and not pruned as dead ends
         empty_map.add_edge(2, 3, key=0, access="public", length=100.0)
         empty_map.add_edge(3, 1, key=0, access="public", length=100.0)
 
         converter = GraphConverter(original_map=empty_map)
-        # Protect nodes to bypass degree-2 corridor contraction and isolate edge filtering check
         simplified = converter.convert_graph_to_algorithm(protected_nodes={1, 2, 3})
 
         remaining_edges_1_2 = simplified.get_edge_data(1, 2) or {}
         assert len(remaining_edges_1_2) == 1
 
-        # MultiDiGraph reindexes macro-edge keys automatically; inspect edge attributes directly
         surviving_edge_attrs = next(iter(remaining_edges_1_2.values()))
         assert surviving_edge_attrs["length"] == 100.0
         assert surviving_edge_attrs["path_nodes"] == [1, 2]
 
     def test_prune_dead_ends_respects_threshold_and_protection(self, dead_end_map):
         """Dead ends under the length threshold are pruned unless explicitly protected."""
-        # Unprotected: node 1 stub (length=30.0 < 50.0m) should be pruned
-        converter = GraphConverter(original_map=dead_end_map, MIN_DEAD_END_LENGTH_METERS=50.0)
-        simplified = converter.convert_graph_to_algorithm()
-        assert 1 not in simplified.nodes
-        assert 2 in simplified.nodes
+        graph_to_prune = dead_end_map.copy()
+        GraphConverter._prune_dead_ends(graph_to_prune, max_dead_end_length=50.0, protected_nodes={2, 3, 4})
+        assert 1 not in graph_to_prune.nodes
+        assert {2, 3, 4}.issubset(graph_to_prune.nodes)
 
-        # Protected: node 1 must be preserved despite being a short dead-end stub
-        converter_protected = GraphConverter(original_map=dead_end_map, MIN_DEAD_END_LENGTH_METERS=50.0)
-        simplified_protected = converter_protected.convert_graph_to_algorithm(protected_nodes={1})
-        assert 1 in simplified_protected.nodes
+        graph_protected = dead_end_map.copy()
+        GraphConverter._prune_dead_ends(graph_protected, max_dead_end_length=50.0, protected_nodes={1, 2, 3, 4})
+        assert 1 in graph_protected.nodes
 
-    def test_reconstruct_route_with_linestring_geometry(self, empty_map):
+    def test_expand_node_path_to_original_uses_macro_edges(self, linear_corridor_map):
+        """Expands contracted macro-edges back into the original node sequence."""
+        converter = GraphConverter(original_map=linear_corridor_map)
+        converter.convert_graph_to_algorithm()
+
+        expanded = converter.expand_node_path_to_original([1, 4])
+        assert expanded == [1, 2, 3, 4]
+
+    def test_reconstruct_geometry_with_linestring_geometry(self, empty_map):
         """Verifies geometric reconstruction using underlying LineString data and length calculation."""
-        # Node 1 -> Node 2 with intermediate curvature stored in LineString
         empty_map.add_node(1, x=21.0, y=52.0)
         empty_map.add_node(2, x=21.2, y=52.2)
 
@@ -181,9 +170,7 @@ class TestGraphConverterIntegration:
         empty_map.add_edge(1, 2, key=0, length=150.0, geometry=curve)
 
         converter = GraphConverter(original_map=empty_map)
-        converter.simplified_map = empty_map
-
-        route, distance = converter.reconstruct_route_from_node_ids([1, 2])
+        route, distance = converter.reconstruct_geometry_from_original_nodes([1, 2])
 
         assert len(route) == 3
         assert all(isinstance(pt, GeoPoint) for pt in route)
@@ -192,25 +179,23 @@ class TestGraphConverterIntegration:
         assert (route[2].latitude, route[2].longitude) == (52.2, 21.2)
         assert distance == 150
 
-    def test_reconstruct_route_fallback_to_node_coords_when_no_linestring(self, linear_corridor_map):
+    def test_reconstruct_geometry_fallback_to_node_coords_when_no_linestring(self, linear_corridor_map):
         """Falls back to straight node coordinates when edges lack LineString geometry."""
         converter = GraphConverter(original_map=linear_corridor_map)
-        converter.convert_graph_to_algorithm()
-
-        # Reconstruct path from simplified end nodes [1, 4]
-        route, distance = converter.reconstruct_route_from_node_ids([1, 4])
+        expanded = converter.expand_node_path_to_original([1, 4])
+        route, distance = converter.reconstruct_geometry_from_original_nodes(expanded)
 
         assert len(route) == 4
         assert [pt.latitude for pt in route] == [52.0, 52.1, 52.2, 52.3]
         assert [pt.longitude for pt in route] == [21.0, 21.1, 21.2, 21.3]
-        assert distance >= 0
+        assert distance == 300
 
-    def test_reconstruct_route_single_or_empty_node_path(self, empty_map):
-        """Returns direct point representations when path length is below minimum preservation threshold."""
+    def test_reconstruct_geometry_single_or_empty_node_path(self, empty_map):
+        """Returns direct point representations and zero distance for short paths."""
         empty_map.add_node(10, x=21.01, y=52.22)
         converter = GraphConverter(original_map=empty_map)
 
-        route, distance = converter.reconstruct_route_from_node_ids([10])
+        route, distance = converter.reconstruct_geometry_from_original_nodes([10])
 
         assert len(route) == 1
         assert route[0].latitude == 52.22
