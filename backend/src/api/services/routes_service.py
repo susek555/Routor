@@ -5,10 +5,14 @@ from kombu.exceptions import OperationalError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.api.data.task_payload import TaskPayload
-from src.api.exceptions.exceptions import ServiceUnavailableError, RouteVariantNotFoundError
-from src.database.database import DbSession
+from src.api.exceptions.exceptions import RouteVariantNotFoundError, ServiceUnavailableError
 from src.database.query.route import delete_route_variants_by_task_id, get_route_variant_by_id
-from src.database.query.route_ratings import create_route_rating_from_variant, get_latest_seq_num_for_user, get_route_rating_by_id, update_route_rating_by_id
+from src.database.query.route_ratings import (
+    create_route_rating_from_variant,
+    get_latest_seq_num_for_user,
+    get_route_rating_by_id,
+    update_route_rating_by_id,
+)
 from src.generate_routes.task import generate_route_task
 
 logger = logging.getLogger(__name__)
@@ -34,7 +38,6 @@ class RouteService:
     async def pick(
         variant_id: uuid.UUID | str,
         db: AsyncSession,
-        user_id: uuid.UUID | None = None,
     ) -> str:
         """Creates a pending RouteRating from a RouteVariant and returns its UUID."""
         variant_uuid = variant_id if isinstance(variant_id, uuid.UUID) else uuid.UUID(variant_id)
@@ -42,8 +45,6 @@ class RouteService:
         variant = await get_route_variant_by_id(
             session=db,
             variant_id=variant_uuid,
-            user_id=user_id,
-            exclude_expired=True,
         )
         if variant is None:
             raise RouteVariantNotFoundError(f"Route variant {variant_uuid} not found or expired.")

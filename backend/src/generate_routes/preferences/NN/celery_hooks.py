@@ -11,7 +11,7 @@ from src.generate_routes.preferences.NN.storage import (
     PreferencesModelFactory,
 )
 
-BASE_CHECKPOINT_PATH = Path("/app/ml_models/global_weights.pt")
+BASE_CHECKPOINT_PATH = Path("configs/base_preferences_network.pt")
 DEFAULT_NETWORK_CONFIG = PreferencesNetworkConfig()
 
 

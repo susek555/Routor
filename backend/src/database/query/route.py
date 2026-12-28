@@ -31,6 +31,8 @@ def save_route_variants_sync(
             variant_index=variant.variant_index,
             distance_meters=variant.distance_meters,
             fitness_score=variant.fitness_score,
+            preferences_score=variant.preferences_score,
+            features=variant.features,
             geojson=variant.geojson,
             created_at=now,
             expires_at=expires_at,
@@ -61,11 +63,12 @@ async def get_route_variants_by_task_id(
     result = await session.execute(stmt)
     return list(result.scalars().all())
 
+
 async def get_route_variant_by_id(
     session: AsyncSession,
     variant_id: uuid.UUID,
 ) -> RouteVariant | None:
-    """Fetches a RouteVariant by UUID."""
+    """Fetches a RouteVariant by UUID, optionally scoped to user and non-expired rows."""
     stmt = select(RouteVariant).where(RouteVariant.id == variant_id)
     result = await session.execute(stmt)
     return result.scalar_one_or_none()

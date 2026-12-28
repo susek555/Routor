@@ -8,7 +8,10 @@ ws_channel_prefix = "routes"  # Prefix for Redis channels used for WebSocket com
 ws_state_key_prefix = "routes:state"  # Prefix for Redis keys used to store task states
 
 celery_app.conf.update(
-    imports=["src.generate_routes.task"],
+    imports=[
+        "src.generate_routes.task",
+        "src.generate_routes.preferences.NN.celery_hooks",
+    ],
     task_serializer="json",
     result_serializer="json",
     accept_content=["json"],

@@ -19,6 +19,7 @@ from src.generate_routes.preferences.NN.network import (
 from src.generate_routes.preferences.NN.serialization import (
     clone_state_dict,
     deserialize_state_dict,
+    extract_state_dict,
     serialize_state_dict,
 )
 
@@ -38,9 +39,7 @@ class BaseWeightsCache:
 
     def __init__(self, checkpoint_path: str | Path) -> None:
         raw_state = torch.load(checkpoint_path, map_location="cpu", weights_only=True)
-        if not isinstance(raw_state, dict):
-            raise ValueError("Base checkpoint must contain a state_dict")
-        self._state_dict: dict[str, torch.Tensor] = clone_state_dict(raw_state)
+        self._state_dict: dict[str, torch.Tensor] = extract_state_dict(raw_state)
 
     def get_state_dict(self) -> dict[str, torch.Tensor]:
         return clone_state_dict(self._state_dict)
@@ -70,7 +69,7 @@ class PreferencesModelFactory:
         session: AsyncSession,
         user_id: uuid.UUID,
     ) -> LoadedModelBundle:
-        """Returns a model for scoring: base weights if < 5 ratings trained, else user weights."""
+        """Returns a model for scoring: base weights if less than 5 ratings trained, else user weights."""
         anchor = self._base_weights.get_state_dict()
         record = await get_preferences_model_by_user_id(session, user_id)
 

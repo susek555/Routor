@@ -8,7 +8,9 @@ networks:
 
 services:
   api:
+    image: routor-backend:latest
     container_name: routor_api
+    pull_policy: never
     build:
       context: .
       dockerfile_inline: |
@@ -19,16 +21,18 @@ services:
             UV_LINK_MODE=copy \
             PYTHONUNBUFFERED=1
 
+        RUN useradd -m -u 1000 routor_user
         WORKDIR /app
 
-        COPY pyproject.toml uv.lock ./
+        COPY --chown=routor_user:routor_user pyproject.toml uv.lock ./
 
         RUN --mount=type=cache,target=/root/.cache/uv \
             uv sync --locked --no-install-project --no-dev
 
-        COPY . /app
+        COPY --chown=routor_user:routor_user . /app
         RUN uv sync --locked --no-dev --no-cache
 
+        USER routor_user
     environment:
       - CELERY_BROKER_URL=redis://routor_redis:6379/0
       - DATABASE_URL=postgresql://routor_user:routor_password@db:5432/routor_database
@@ -45,6 +49,7 @@ services:
       redis:
         condition: service_started
     restart: unless-stopped
+
   redis:
     image: redis:7-alpine
     container_name: routor_redis

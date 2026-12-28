@@ -8,9 +8,9 @@ from dataclasses import dataclass, field
 import numpy as np
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from src.database.database import get_async_db
+from src.database.database import AsyncSessionLocal
 from src.database.models import RouteRating
-from src.database.queries.route_ratings import get_route_ratings_by_user_and_seq_range
+from src.database.query.route_ratings import get_route_ratings_by_user_and_seq_range
 from src.generate_routes.data.generated_route_variant import GeneratedRouteVariant
 from src.generate_routes.data.route_attributes import FEATURE_NAMES
 from src.generate_routes.preferences.NN.celery_hooks import get_preferences_model_factory
@@ -85,12 +85,18 @@ class PreferencesService:
             return [0.0] * len(variants)
 
         async def _run() -> list[float]:
-            async with get_async_db() as session:
-                return await self.score(
-                    session=session,
-                    user_id=user_id,
-                    variants=variants,
-                )
+            async with AsyncSessionLocal() as session:
+                try:
+                    scores = await self.score(
+                        session=session,
+                        user_id=user_id,
+                        variants=variants,
+                    )
+                    await session.commit()
+                    return scores
+                except Exception:
+                    await session.rollback()
+                    raise
 
         return asyncio.run(_run())
 
@@ -145,7 +151,14 @@ class PreferencesService:
         """Synchronous wrapper for Celery workers."""
 
         async def _run() -> FinetuneResult:
-            async with get_async_db() as session:
-                return await self.tune(session=session, user_id=user_id)
+            async with AsyncSessionLocal() as session:
+                try:
+                    result = await self.tune(session=session, user_id=user_id)
+                    if result.trained:
+                        await session.commit()
+                    return result
+                except Exception:
+                    await session.rollback()
+                    raise
 
         return asyncio.run(_run())
