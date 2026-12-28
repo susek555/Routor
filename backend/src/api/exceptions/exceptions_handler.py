@@ -7,6 +7,7 @@ from src.api.exceptions.exceptions import (
     InvalidCredentialsError,
     InvalidTokenError,
     NoRouteVariantsFoundError,
+    RouteVariantNotFoundError,
     ServiceUnavailableError,
     UsernameAlreadyExistsError,
 )
@@ -63,3 +64,7 @@ def setup_exception_handlers(app: FastAPI) -> None:
             status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
             content={"detail": exc.message},
         )
+
+    @app.exception_handler(RouteVariantNotFoundError)
+    async def _handle_route_variant_not_found(_request, exc: RouteVariantNotFoundError):
+        return JSONResponse(status_code=status.HTTP_404_NOT_FOUND, content={"detail": str(exc)})
