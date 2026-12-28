@@ -1,5 +1,6 @@
 import logging
 import math
+from dataclasses import dataclass
 from typing import Any
 
 import networkx as nx
@@ -14,6 +15,15 @@ from src.generate_routes.preferences.vectorizer_params import VectorizerParams
 logger = logging.getLogger(__name__)
 
 
+@dataclass(frozen=True)
+class _StepSample:
+    mid_x: float
+    mid_y: float
+    heading: float
+    cum_dist: float
+    in_zone: bool
+
+
 class Vectorizer:
     PATH_AND_TRACK_HIGHWAYS = frozenset({"footway", "path", "pedestrian", "track", "cycleway"})
     QUIET_STREET_HIGHWAYS = frozenset({"residential", "living_street", "service"})
@@ -21,9 +31,12 @@ class Vectorizer:
     STEPS_HIGHWAYS = frozenset({"steps"})
     SMOOTH_KERNEL = np.array([0.25, 0.5, 0.25], dtype=np.float64)
 
-    def __init__(self, params: VectorizerParams
-                 , calc: AreaDistanceCalculator
-                 , normalizer: FeatureNormalizer | None = None) -> None:
+    def __init__(
+        self,
+        params: VectorizerParams,
+        calc: AreaDistanceCalculator,
+        normalizer: FeatureNormalizer | None = None,
+    ) -> None:
         self.params = params
         self.calc = calc
         self.normalizer = normalizer
@@ -35,7 +48,7 @@ class Vectorizer:
         target_distance_m: float | None = None,
     ) -> RouteAttributes:
         """Computes raw route features and optionally runs normalization."""
-        if len(original_node_path) < 2 or raw_graph is None or len(raw_graph.nodes) == 0:
+        if len(original_node_path) < 2 or raw_graph is None or len(raw_graph.nodes) == 0:  # noqa: PLR2004
             return RouteAttributes.from_raw_dict({})
 
         raw_steps = self._collect_raw_steps(original_node_path, raw_graph)
@@ -202,7 +215,7 @@ class Vectorizer:
         return result
 
     def _compute_windowed_slope_stats(self, samples_dist_elev: list[tuple[float, float]]) -> tuple[float, float]:
-        if len(samples_dist_elev) < 2:
+        if len(samples_dist_elev) < 2:  # noqa: PLR2004
             return 0.0, 0.0
 
         elevs = np.array([e for _, e in samples_dist_elev], dtype=np.float64)
@@ -248,7 +261,7 @@ class Vectorizer:
         total_turn_rad = 0.0
         prev_heading: float | None = None
         visited_edges: set[frozenset[int]] = set()
-        history: list[tuple[float, float, float, float, bool]] = []
+        history: list[_StepSample] = []
         cum_dist = 0.0
         flagged_overlap_m = 0.0
 
@@ -264,16 +277,20 @@ class Vectorizer:
 
             if c_u is not None and c_v is not None and curr_heading is not None and edge_len > 0.0:
                 mid_x, mid_y = self._midpoint_xy(c_u, c_v)
-                in_zone = self._is_in_exclusion_zone(mid_x, mid_y, start_x, start_y)
+                sample = _StepSample(
+                    mid_x=mid_x,
+                    mid_y=mid_y,
+                    heading=curr_heading,
+                    cum_dist=cum_dist,
+                    in_zone=self._is_in_exclusion_zone(mid_x, mid_y, start_x, start_y),
+                )
                 edge_key = frozenset((u, v))
 
-                if not in_zone and self._is_overlap_step(
-                    edge_key, mid_x, mid_y, curr_heading, cum_dist, visited_edges, history
-                ):
+                if not sample.in_zone and self._is_overlap_step(edge_key, sample, visited_edges, history):
                     flagged_overlap_m += edge_len
 
                 visited_edges.add(edge_key)
-                history.append((mid_x, mid_y, curr_heading, cum_dist, in_zone))
+                history.append(sample)
 
             cum_dist += edge_len
 
@@ -311,28 +328,25 @@ class Vectorizer:
     def _is_overlap_step(
         self,
         edge_key: frozenset[int],
-        mid_x: float,
-        mid_y: float,
-        curr_heading: float,
-        cum_dist: float,
+        sample: _StepSample,
         visited_edges: set[frozenset[int]],
-        history: list[tuple[float, float, float, float, bool]],
+        history: list[_StepSample],
     ) -> bool:
         if edge_key in visited_edges:
             return True
 
         thresh_sq = self.params.corridor_threshold_meters**2
-        for hx, hy, h_heading, h_cum, h_in_zone in history:
-            if h_in_zone or (cum_dist - h_cum) < self.params.min_path_separation_meters:
+        for prev in history:
+            if prev.in_zone or (sample.cum_dist - prev.cum_dist) < self.params.min_path_separation_meters:
                 continue
-            dx = mid_x - hx
-            dy = mid_y - hy
+            dx = sample.mid_x - prev.mid_x
+            dy = sample.mid_y - prev.mid_y
             if (dx * dx + dy * dy) >= thresh_sq:
                 continue
-            if self._angular_diff_rad(curr_heading, h_heading) < self.params.antiparallel_min_rad:
+            if self._angular_diff_rad(sample.heading, prev.heading) < self.params.antiparallel_min_rad:
                 continue
             conn_heading = math.atan2(dy, dx)
-            cross_ang = abs(self._angular_diff_rad(curr_heading, conn_heading) - (math.pi * 0.5))
+            cross_ang = abs(self._angular_diff_rad(sample.heading, conn_heading) - (math.pi * 0.5))
             if cross_ang < self.params.max_perpendicular_deviation_rad:
                 return True
         return False
@@ -392,7 +406,7 @@ class Vectorizer:
 
     @staticmethod
     def _polygon_area_m2(coords_xy: list[tuple[float, float]]) -> float:
-        if len(coords_xy) < 3:
+        if len(coords_xy) < 3:  # noqa: PLR2004
             return 0.0
         area2 = 0.0
         n = len(coords_xy)
