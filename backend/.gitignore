@@ -12,3 +12,6 @@ poland-latest.osm.pbf
 .env
 *.png
 temp.md
+cloudflared_command.md
+*.txt
+output/
