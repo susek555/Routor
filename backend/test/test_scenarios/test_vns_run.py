@@ -95,7 +95,8 @@ def plot_routes_comparison_map(
         layer_name = f"Trasa #{idx} | {length / 1000.0:.2f} km ({sign}{diff_meters:.0f} m / {sign}{diff_pct:.1f}%)"
         route_group = folium.FeatureGroup(name=layer_name, show=True)
 
-        reconstructed_pts, total_distance = converter.reconstruct_route_from_node_ids(node_path)
+        original_nodes = converter.expand_node_path_to_original(node_path)
+        reconstructed_pts, total_distance = converter.reconstruct_geometry_from_original_nodes(original_nodes)
         coords = [(p.latitude, p.longitude) for p in reconstructed_pts]
 
         folium.PolyLine(
@@ -345,7 +346,7 @@ def main():
     # center = GeoPoint(latitude=52.323832, longitude=20.948670)
     center = GeoPoint(latitude=52.23, longitude=21.00)  # WWA
     # center = GeoPoint(latitude=50.485, longitude=23.495)  # Justynowka
-    radius_meters = 10000.0
+    radius_meters = 5000.0
     target_distance_meters = 2.0 * radius_meters
 
     # --- 0. CONFIGURE DISTANCE CALCULATOR ---
@@ -435,7 +436,8 @@ def main():
             print("⚠️ Nie udało się wyznaczyć poprawnej pętli VNS.")
             continue
 
-        reconstructed_pts, actual_distance = converter.reconstruct_route_from_node_ids(route_nodes)
+        original_nodes = converter.expand_node_path_to_original(route_nodes)
+        reconstructed_pts, actual_distance = converter.reconstruct_geometry_from_original_nodes(original_nodes)
 
         print(
             f"⏱️ Czas generowania: {elapsed_ms:.1f} ms | Długość: {actual_distance:.1f} m | Fitness: {route_fitness:.4f}"

@@ -83,14 +83,11 @@ class TestVNSLoopGenerator:
             evaluator=mock_evaluator,
         )
 
-        # Mock candidate selection from sampler
         generator.sampler.select_biased_candidate = MagicMock(return_value=10)
-
-        # Mock connector: first call returns baseline, second call (sampled) returns better fitness
         generator.connector.evaluate_candidate_stages = MagicMock(return_value=([0, 10, 1, 0], 850.0, 0.75))
 
         baseline_wps = [[0, 1], [1, 0]]
-        wps, path, dist, fitness = generator._sample_initial_solutions(
+        _wps, path, dist, fitness = generator._sample_initial_solutions(
             baseline_wps=baseline_wps,
             best_dist=600.0,
             best_fitness=0.40,
@@ -113,11 +110,10 @@ class TestVNSLoopGenerator:
         generator._sample_initial_solutions = MagicMock(return_value=([[0, 1], [1, 0]], [0, 1, 0], 1000.0, 0.99))
         generator.neighborhoods.shake = MagicMock()
 
-        # Ensure post-processing smoother preserves path and fitness
         generator.smoother.smooth = MagicMock(return_value=([0, 1, 0], 1000.0))
         mock_evaluator.evaluate.return_value = 0.99
 
-        path, fitness = generator.generate_route()
+        _path, fitness = generator.generate_route()
 
         generator.neighborhoods.shake.assert_not_called()
         assert fitness == 0.99
@@ -131,35 +127,33 @@ class TestVNSLoopGenerator:
             evaluator=mock_evaluator,
         )
 
-        # Skip sampling
         generator._sample_initial_solutions = MagicMock(return_value=([[0, 1], [1, 0]], [0, 1, 0], 600.0, 0.40))
+        generator.neighborhoods.shake = MagicMock(return_value=([[0, 10, 1], [1, 0]], [0, 1]))
 
-        generator.neighborhoods.shake = MagicMock(return_value=[[0, 10, 1], [1, 0]])
-
-        # Iteration 1 (k=1): Worse fitness (0.35) -> k becomes 2
-        # Iteration 2 (k=2): Better fitness (0.80) -> k resets to 1
-        # Iteration 3: Hits target fitness (0.99) -> terminates
+        # Iter 1 (k=1 -> op 1): worse (0.35) -> k=2
+        # Iter 2 (k=2 -> op 1): better (0.80) -> k=1, records improvement #1 for op 1
+        # Iter 3 (k=1 -> op 1): better (0.99) -> records improvement #2 for op 1
+        # Iter 4: hits target_fitness (0.99 >= 0.98) -> terminates
         generator.connector.evaluate_candidate_stages = MagicMock(
             side_effect=[
-                ([0, 1, 0], 600.0, 0.40),  # Baseline init
-                ([0, 1, 0], 550.0, 0.35),  # Iter 1: worse
-                ([0, 10, 1, 0], 900.0, 0.80),  # Iter 2: better
-                ([0, 10, 1, 0], 1000.0, 0.99),  # Iter 3: goal reached
+                ([0, 1, 0], 600.0, 0.40),
+                ([0, 1, 0], 550.0, 0.35),
+                ([0, 10, 1, 0], 900.0, 0.80),
+                ([0, 10, 1, 0], 1000.0, 0.99),
             ]
         )
 
         generator.smoother.smooth = MagicMock(side_effect=lambda p: (p, 1000.0))
         mock_evaluator.evaluate.return_value = 0.99
 
-        path, fitness = generator.generate_route()
+        _path, fitness = generator.generate_route()
 
-        # Improvement was recorded once on iteration 2
-        assert generator.neighborhoods.stats[2].improvements == 1
+        assert generator.neighborhoods.stats[1].improvements == 2
         assert fitness == 0.99
 
-    def test_generate_route_triggers_stagnation_cutoff(self, default_vns_params, mock_evaluator, stage_graphs):
+    def test_generate_route_triggers_stagnation_cutoff(self, mock_evaluator, stage_graphs):
         """Stops VNS execution when no improvement occurs within max_stagnation_iterations."""
-        default_vns_params = VNSParams(
+        params = VNSParams(
             target_distance=1000.0,
             max_iterations=50,
             max_stagnation_iterations=3,
@@ -169,28 +163,26 @@ class TestVNSLoopGenerator:
         )
 
         generator = VNSLoopGenerator(
-            params=default_vns_params,
+            params=params,
             checkpoints=[0, 1],
             stage_graphs=stage_graphs,
             evaluator=mock_evaluator,
         )
 
         generator._sample_initial_solutions = MagicMock(return_value=([[0, 1], [1, 0]], [0, 1, 0], 500.0, 0.30))
+        generator.neighborhoods.shake = MagicMock(return_value=([[0, 10, 1], [1, 0]], [0, 1]))
 
-        # Baseline evaluation
-        # Every subsequent shake evaluation fails to improve over baseline 0.30
         generator.connector.evaluate_candidate_stages = MagicMock(
             side_effect=[
-                ([0, 1, 0], 500.0, 0.30),  # Base init
-                ([0, 10, 1, 0], 520.0, 0.25),  # Stagnation 1
-                ([0, 10, 1, 0], 510.0, 0.20),  # Stagnation 2
-                ([0, 10, 1, 0], 490.0, 0.22),  # Stagnation 3 -> cutoff
+                ([0, 1, 0], 500.0, 0.30),
+                ([0, 10, 1, 0], 520.0, 0.25),
+                ([0, 10, 1, 0], 510.0, 0.20),
+                ([0, 10, 1, 0], 490.0, 0.22),
             ]
         )
 
         generator.generate_route()
 
-        # Exactly 3 stagnation steps + 1 base init = 4 calls to evaluate_candidate_stages
         assert generator.connector.evaluate_candidate_stages.call_count == 4
 
     def test_generate_route_applies_post_smoothing_and_logging(self, default_vns_params, mock_evaluator, stage_graphs):
@@ -205,7 +197,6 @@ class TestVNSLoopGenerator:
         generator._sample_initial_solutions = MagicMock(return_value=([[0, 1], [1, 0]], [0, 1, 0], 900.0, 0.99))
         generator.connector.evaluate_candidate_stages = MagicMock(return_value=([0, 1, 0], 900.0, 0.99))
 
-        # Mock smoother output
         generator.smoother.smooth = MagicMock(return_value=([0, 1, 0], 880.0))
         mock_evaluator.evaluate.return_value = 0.99
 

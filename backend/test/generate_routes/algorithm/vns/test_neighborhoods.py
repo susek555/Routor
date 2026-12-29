@@ -3,7 +3,12 @@ from unittest.mock import MagicMock
 import networkx as nx
 import pytest
 from src.generate_routes.algorithm.vns.detour_sampler import DetourSampler
-from src.generate_routes.algorithm.vns.neighborhoods import NeighborhoodOperator
+from src.generate_routes.algorithm.vns.neighborhoods import (
+    BiasedDetourMove,
+    MoveState,
+    NeighborhoodOperator,
+    RuinAndRecreateMove,
+)
 from src.generate_routes.algorithm.vns.vns_params import NeighborhoodParams
 
 
@@ -57,7 +62,7 @@ class TestNeighborhoodOperator:
     def test_op_biased_detour_k1_inserts_new_waypoint(
         self, default_neighborhood_params, mock_sampler, multi_stage_graphs
     ):
-        """Verifies k=1 inserts a candidate into waypoints when under distance budget."""
+        """Verifies op 1 inserts a candidate into waypoints when under distance budget."""
         op = NeighborhoodOperator(
             params=default_neighborhood_params,
             sampler=mock_sampler,
@@ -67,8 +72,14 @@ class TestNeighborhoodOperator:
         )
 
         wps = [[0, 1], [1, 0]]
-        # Force stage_idx 0
-        op._op_biased_detour(wps, stage_idx=0, needed_dist=500.0, allowed_cands=[10])
+        state = MoveState(
+            wps=wps,
+            checkpoints=[0, 1],
+            stage_idx=0,
+            needed_dist=500.0,
+            allowed_cands=[10],
+        )
+        BiasedDetourMove().apply(state, op._ctx)
 
         assert len(wps[0]) == 3
         assert 999 in wps[0]
@@ -76,7 +87,7 @@ class TestNeighborhoodOperator:
     def test_op_ruin_and_recreate_k3_cleans_and_reseeds(
         self, default_neighborhood_params, mock_sampler, multi_stage_graphs
     ):
-        """Verifies k=3 collapses existing detours to base chord and introduces a fresh candidate."""
+        """Verifies op 3 collapses existing detours to base chord and introduces a fresh candidate."""
         op = NeighborhoodOperator(
             params=default_neighborhood_params,
             sampler=mock_sampler,
@@ -85,15 +96,20 @@ class TestNeighborhoodOperator:
             target_distance=1000.0,
         )
 
-        # Stage 0 has multiple intermediate waypoints
         wps = [[0, 10, 11, 1], [1, 0]]
-        op._op_ruin_and_recreate(wps, stage_idx=0, needed_dist=300.0, allowed_cands=[20])
+        state = MoveState(
+            wps=wps,
+            checkpoints=[0, 1],
+            stage_idx=0,
+            needed_dist=300.0,
+            allowed_cands=[20],
+        )
+        RuinAndRecreateMove().apply(state, op._ctx)
 
-        # Must collapse back to [start, candidate, dest]
         assert wps[0] == [0, 999, 1]
 
     def test_shake_dispatches_via_operator_table(self, default_neighborhood_params, mock_sampler, multi_stage_graphs):
-        """Ensures shake invokes registered handler and increments operator call counter."""
+        """Ensures shake invokes registered strategy and increments operator call counter."""
         op = NeighborhoodOperator(
             params=default_neighborhood_params,
             sampler=mock_sampler,
@@ -102,11 +118,13 @@ class TestNeighborhoodOperator:
             target_distance=1000.0,
         )
 
-        mock_handler = MagicMock()
-        op._operators[2] = mock_handler
+        mock_move = MagicMock()
+        op._operators[2] = mock_move
 
         current_wps = [[0, 1], [1, 0]]
-        op.shake(current_wps, k=2, current_dist=500.0)
+        new_wps, new_cps = op.shake(current_wps, op_id=2, current_dist=500.0)
 
         assert op.stats[2].calls == 1
-        mock_handler.assert_called_once()
+        mock_move.apply.assert_called_once()
+        assert new_wps == current_wps
+        assert new_cps == [0, 1]
