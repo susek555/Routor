@@ -56,7 +56,7 @@ class StageConnector:
         return stage_path, stage_distance
 
     def connect_stage(self, stage_idx: int, waypoints: list[int]) -> tuple[list[int], float]:
-        """Connects stage waypoints using a 4-tier robust fallback mechanism."""
+        """Connects stage waypoints using a 3-tier fallback mechanism."""
         graph = self.stage_graphs[stage_idx]
 
         # Level 1: Strict Dijkstra (no node repetition within stage)
@@ -75,22 +75,7 @@ class StageConnector:
         if fallback_path:
             return fallback_path, fallback_dist
 
-        # Level 4: Global emergency fallback (sparse network / rural fallback)
-        try:
-            full_graph = getattr(self.evaluator, "graph", self.stage_graphs[0])
-            emergency_segment = nx.shortest_path(
-                full_graph,
-                source=waypoints[0],
-                target=waypoints[-1],
-                weight="length",
-            )
-            emergency_dist = sum(
-                self.evaluator.edge_info_cache.get((u, v), ([], 1.0))[1]
-                for u, v in zip(emergency_segment[:-1], emergency_segment[1:], strict=False)
-            )
-            return emergency_segment, emergency_dist
-        except (nx.NetworkXNoPath, nx.NodeNotFound, Exception):
-            return [], 0.0
+        return [], 0.0
 
     def evaluate_candidate_stages(
         self,

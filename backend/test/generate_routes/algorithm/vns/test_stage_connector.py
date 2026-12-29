@@ -75,27 +75,6 @@ class TestStageConnector:
         assert path == [0, 1, 2]
         assert dist == pytest.approx(180.0)
 
-    def test_connect_stage_global_emergency_fallback(self, simple_stage_graph, mock_evaluator):
-        """Reaches for global graph if stage graph has no connectivity."""
-        isolated_graph = nx.MultiDiGraph()
-        isolated_graph.add_node(0, y=52.0, x=21.0)
-        isolated_graph.add_node(2, y=52.005, x=21.005)
-
-        # Level 4 in StageConnector reads index [1] from edge_info_cache for the emergency path
-        mock_evaluator.edge_info_cache = {
-            (0, 1): ([], 100.0),
-            (1, 2): ([], 80.0),
-        }
-        mock_evaluator.graph = simple_stage_graph
-
-        connector = StageConnector(stage_graphs=[isolated_graph], evaluator=mock_evaluator)
-        waypoints = [0, 2]
-
-        path, dist = connector.connect_stage(0, waypoints)
-
-        assert path == [0, 1, 2]
-        assert dist == pytest.approx(180.0)
-
     def test_evaluate_candidate_stages_glues_loop_correctly(self, mock_evaluator):
         """Correctly connects multiple stages into a seamless loop without duplicate junction nodes."""
         g1 = nx.MultiDiGraph()
