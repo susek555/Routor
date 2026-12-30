@@ -33,8 +33,8 @@ class SmootherParams:
 
     min_nodes_to_smooth: int = 10
     min_smoothed_path_nodes: int = 4
-    max_lookahead_nodes: int = 8
-    min_shortcut_hop_diff: int = 3
+    max_lookahead_nodes: int = 10
+    min_shortcut_hop_diff: int = 2
     early_path_index_threshold: int = 5
     protected_start_index_limit: int = 3
     protected_finish_offset_nodes: int = 5

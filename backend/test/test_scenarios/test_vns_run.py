@@ -10,7 +10,7 @@ from src.generate_routes.algorithm.checkpoint_refiner import CheckpointRefiner
 from src.generate_routes.algorithm.checkpoints_generator import CheckpointsGenerator
 from src.generate_routes.algorithm.common_utils import AreaDistanceCalculator, get_heading_rad, haversine
 from src.generate_routes.algorithm.evaluator import RouteEvaluator
-from src.generate_routes.algorithm.evaluator_params import BoundingBoxEnum, EvaluatorParams
+from src.generate_routes.algorithm.evaluator_params import EvaluatorParams
 from src.generate_routes.algorithm.snapper import Snapper
 from src.generate_routes.algorithm.subgrapher import Subgrapher
 from src.generate_routes.algorithm.vns.vns_generator import VNSLoopGenerator
@@ -343,10 +343,10 @@ def visualize_all_routes_overlaps(
 
 def main():
     # center = GeoPoint(latitude=50.45, longitude=23.423)  # TL
-    # center = GeoPoint(latitude=52.323832, longitude=20.948670)
-    center = GeoPoint(latitude=52.23, longitude=21.00)  # WWA
+    center = GeoPoint(latitude=52.323832, longitude=20.948670)
+    # center = GeoPoint(latitude=52.23, longitude=21.00)  # WWA
     # center = GeoPoint(latitude=50.485, longitude=23.495)  # Justynowka
-    radius_meters = 5000.0
+    radius_meters = 7500.0
     target_distance_meters = 2.0 * radius_meters
 
     # --- 0. CONFIGURE DISTANCE CALCULATOR ---
@@ -371,7 +371,6 @@ def main():
     evaluator_params = EvaluatorParams(
         distance_penalty_weight=2.0,
         overlap_penalty_weight=5.0,
-        bounding_box=BoundingBoxEnum.M_80.value,
     )
 
     # 4. Parametry nowego algorytmu VNS

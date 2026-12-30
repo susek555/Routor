@@ -1,31 +1,14 @@
 import logging
 import math
-from dataclasses import dataclass, field
-from enum import Enum
+from dataclasses import dataclass
 
 logger = logging.getLogger(__name__)
-
-
-@dataclass(frozen=True)
-class BoundingBox:
-    DEG_LAT: float
-    DEG_LON: float
-
-
-class BoundingBoxEnum(Enum):
-    M_25 = BoundingBox(DEG_LAT=0.000225, DEG_LON=0.00036)
-    M_50 = BoundingBox(DEG_LAT=0.00045, DEG_LON=0.00072)
-    M_60 = BoundingBox(DEG_LAT=0.00055, DEG_LON=0.00085)
-    M_80 = BoundingBox(DEG_LAT=0.00073, DEG_LON=0.00120)
 
 
 @dataclass(frozen=True)
 class EvaluatorParams:
     distance_penalty_weight: float = 2.0
     overlap_penalty_weight: float = 5.0
-
-    # Bounding box for spatial overlap detection
-    bounding_box: BoundingBox = field(default_factory=lambda: BoundingBoxEnum.M_80.value)
 
     # Minimum nodes required to evaluate path segments
     min_path_nodes_to_overlap = 3
@@ -37,10 +20,10 @@ class EvaluatorParams:
     edge_sample_step_meters = 18.0
 
     # Directional conflict angular thresholds (in radians)
-    antiparallel_min_rad = math.radians(140.0)
+    antiparallel_min_rad = math.radians(150.0)
 
-    # Maximum angular tolerance from a perpendicular connecting vector (+/- 55 deg)
-    max_perpendicular_deviation_rad = math.radians(55.0)
+    # Maximum angular tolerance from a perpendicular connecting vector (+/- 60 deg)
+    max_perpendicular_deviation_rad = math.radians(60.0)
 
     # Penalty multipliers
     out_and_back_penalty_multiplier = 3.0
@@ -60,7 +43,6 @@ class EvaluatorParams:
     default_corridor_threshold_meters = 80.0
 
     # Protected loop-closing zone around the start/finish node
-    # start_finish_exclusion_radius_meters = 150.0
     start_finish_exclusion_radius_ratio = 0.03
 
 
