@@ -48,7 +48,7 @@ class MainViewModel @Inject constructor(
     private val MINIMUM_NUMBER_OF_POINTS = 10
 
     // recording route toggle
-    val isServiceRecordingRoute = activeRideHolder.isRecording
+    private val isServiceRecordingRoute = activeRideHolder.isRecording
 
     // currently recorded route
     private var currentRoute: MutableStateFlow<Route?> = MutableStateFlow(null)
@@ -63,9 +63,9 @@ class MainViewModel @Inject constructor(
             onDismiss = {}
         )
     )
-    val stopRouteDialogState = combine(_isStopRouteDialogOpen, _stopRouteDialogConfig) {isVisible, config ->
-        ConfirmDialogState(isVisible, config)
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), ConfirmDialogState(false, null))
+//    val stopRouteDialogState = combine(_isStopRouteDialogOpen, _stopRouteDialogConfig) {isVisible, config ->
+//        ConfirmDialogState(isVisible, config)
+//    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), ConfirmDialogState(false, null))
 
     // center map event
     private val _centerMapEvent = MutableSharedFlow<LatLng>(replay = 0)
@@ -135,7 +135,7 @@ class MainViewModel @Inject constructor(
                 if (isServiceRecordingRoute.value && !_isSavingRoute.value) {
                     _isStopRouteDialogOpen.value = false
                     viewModelScope.launch {
-                        saveRouteAndNavigate(name = event.name)
+                        saveRouteAndNavigate(name = event.name, rating = event.rating)
                     }
                 }
             }
@@ -180,7 +180,7 @@ class MainViewModel @Inject constructor(
         } else {
             _stopRouteDialogConfig.value = dialogFactory.create(
                 ConfirmDialogConfigState.RouteAskForName,
-                onConfirm = { name -> onEvent(MainScreenEvent.SaveRoute(name!!))},
+                onConfirm = { result -> onEvent(MainScreenEvent.SaveRoute(result.text!!, result.rating!!))},
                 onDismiss = { onEvent(MainScreenEvent.HideStopRouteDialog)}
             )
         }
@@ -224,7 +224,7 @@ class MainViewModel @Inject constructor(
         routeRepository.deleteRoute(currentRoute.value!!)
     }
 
-    private suspend fun saveRouteAndNavigate(name: String) {
+    private suspend fun saveRouteAndNavigate(name: String, rating: Int) {
         val baseRoute = currentRoute.value ?: return
         _isSavingRoute.value = true
 
@@ -237,15 +237,26 @@ class MainViewModel @Inject constructor(
 
             // 2. Save followed route if present
             val followed = activeRideHolder.followedRoute.value
-            val plannedRouteId: Long? = if (followed != null) {
+            val plannedRouteId: Long? = followed?.let { route ->
                 plannedRoutesRepository.insertRoute(
                     PlannedRoute(
-                        targetDistanceMeters = followed.distanceMeters,
-                        points = followed.points
+                        targetDistanceMeters = route.distanceMeters,
+                        points = route.points,
+                        ratingUUID = route.ratingUUID,
+                        rating = rating
                     )
                 )
-            } else {
-                null
+            }
+
+            // 2.5. Upload route rating (best-effort so local save still succeeds offline)
+            val ratingUUID = followed?.ratingUUID
+            if (!ratingUUID.isNullOrBlank()) {
+                runCatching {
+                    plannedRoutesRepository.rateRoute(ratingUUID, rating)
+                }.onFailure {
+                    println("Failed to upload rating for ratingUUID=$ratingUUID")
+                    //TODO logs it
+                }
             }
 
             // 3. Update current route with name and stats

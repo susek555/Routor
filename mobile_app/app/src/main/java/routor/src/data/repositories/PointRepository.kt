@@ -15,7 +15,7 @@ class PointRepository @Inject constructor(
         pointsDao.upsertPoint(point)
     }
 
-    suspend fun getPointsForRoute(routeId: Long) : List<Point> {
+    fun getPointsForRoute(routeId: Long) : List<Point> {
         return pointsDao.getPointsForRoute(routeId)
     }
 }

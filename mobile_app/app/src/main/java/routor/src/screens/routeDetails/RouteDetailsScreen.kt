@@ -9,12 +9,14 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -96,7 +98,7 @@ fun RouteDetailsScreen(
                 },
                 actions = {
                     if (uiState is RouteDetailsUiState.Success) {
-                        IconButton(onClick = { viewModel.onEvent(RouteDetailsEvent.ShowEditRouteDialog) }) {
+                        IconButton(onClick = { viewModel.onEvent(RouteDetailsEvent.ShowEditRouteNameDialog) }) {
                             Icon(
                                 imageVector = Icons.Default.Edit,
                                 contentDescription = "Edit"
@@ -210,6 +212,14 @@ fun RouteDetailsScreen(
                                             fontWeight = FontWeight.Medium,
                                             color = Color(0xFF7E57C2)
                                         )
+
+                                        Spacer(modifier = Modifier.height(8.dp))
+                                        RouteRatingRow(
+                                            rating = currentState.plannedRoute.rating,
+                                            onEditClick = {
+                                                viewModel.onEvent(RouteDetailsEvent.ShowEditRouteRatingDialog)
+                                            }
+                                        )
                                     }
                                 }
 
@@ -243,6 +253,44 @@ fun RouteDetailsScreen(
 
     if (routeDialogState.isVisible && routeDialogState.config != null) {
         ConfirmDialog(routeDialogState.config!!)
+    }
+}
+
+@Composable
+private fun RouteRatingRow(
+    rating: Int?,
+    onEditClick: () -> Unit
+) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.Center
+    ) {
+        for (star in 1..5) {
+            val isFilled = rating != null && star <= rating
+            Icon(
+                imageVector = Icons.Filled.Star,
+                contentDescription = null,
+                modifier = Modifier.size(20.dp),
+                tint = if (isFilled) {
+                    MaterialTheme.colorScheme.primary
+                } else {
+                    MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.25f)
+                }
+            )
+        }
+
+        Spacer(modifier = Modifier.width(6.dp))
+
+        IconButton(
+            onClick = onEditClick,
+            modifier = Modifier.size(32.dp)
+        ) {
+            Icon(
+                imageVector = Icons.Default.Edit,
+                contentDescription = "Edit rating",
+                modifier = Modifier.size(18.dp)
+            )
+        }
     }
 }
 

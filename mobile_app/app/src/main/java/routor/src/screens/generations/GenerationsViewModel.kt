@@ -15,6 +15,7 @@ import kotlinx.coroutines.launch
 import org.maplibre.android.geometry.LatLng
 import routor.src.data.repositories.GenerationsRepository
 import routor.src.data.repositories.LocationRepository
+import routor.src.data.repositories.PlannedRoutesRepository
 import routor.src.network.api.types.route.FailedRouteGenerationTaskStatus
 import routor.src.network.api.types.route.ProgressRouteGenerationTaskStatus
 import routor.src.network.api.types.route.RouteGenerationTaskStatus
@@ -28,6 +29,7 @@ import javax.inject.Inject
 class GenerationsViewModel @Inject constructor(
     private val generationsRepository: GenerationsRepository,
     private val locationRepository: LocationRepository,
+    private val plannedRoutesRepository: PlannedRoutesRepository,
     private val activeRideHolder: ActiveRideHolder,
     private val generationsInfoHolder: GenerationsInfoHolder,
 ) : ViewModel() {
@@ -115,6 +117,7 @@ class GenerationsViewModel @Inject constructor(
                                     it.copy(phase = GenerationsPhase.Generating(updatedSteps))
                                 }
                             }
+                            RouteGenerationTaskStatusEnum.INCLUDING_PREFERENCES,
 
                             RouteGenerationTaskStatusEnum.FAILED -> {
                                 val errorMsg = (wsStatus.payload as? FailedRouteGenerationTaskStatus)?.errorMessage
@@ -171,13 +174,17 @@ class GenerationsViewModel @Inject constructor(
         val currentPhase = _uiState.value.phase as? GenerationsPhase.SelectingVariant ?: return
         val chosen = currentPhase.currentVariant ?: return
 
-        activeRideHolder.setFollowedRoute(
-            FollowedRoute(
-                distanceMeters = chosen.distanceMeters,
-                points = chosen.points,
-            ),
-        )
         viewModelScope.launch {
+            val ratingUUID = plannedRoutesRepository.pickRoute(chosen.id)
+
+            activeRideHolder.setFollowedRoute(
+                FollowedRoute(
+                    distanceMeters = chosen.distanceMeters,
+                    points = chosen.points,
+                    ratingUUID = ratingUUID
+                ),
+            )
+
             _effects.send(GenerationsEffect.NavigateToMain)
         }
     }
@@ -200,6 +207,7 @@ class GenerationsViewModel @Inject constructor(
         RouteGenerationTaskStatusEnum.LOADING_GRAPH -> GenerationStage.LOADING_GRAPH.order
         RouteGenerationTaskStatusEnum.SIMPLIFYING_GRAPH -> GenerationStage.SIMPLIFYING_GRAPH.order
         RouteGenerationTaskStatusEnum.GENERATING_ROUTE -> GenerationStage.GENERATING_ROUTE.order
+        RouteGenerationTaskStatusEnum.INCLUDING_PREFERENCES -> GenerationStage.INCLUDING_PREFERENCES.order
         RouteGenerationTaskStatusEnum.COMPLETED -> GenerationStage.entries.size + 1
         RouteGenerationTaskStatusEnum.FAILED -> null
     }

@@ -36,6 +36,11 @@ enum class GenerationStage(
         id = "generate",
         title = "Calculating paths",
         order = 3
+    ),
+    INCLUDING_PREFERENCES(
+        id = "preferences",
+        title = "Including preferences",
+        order = 4
     )
 }
 

@@ -11,5 +11,7 @@ data class PlannedRoute(
     @PrimaryKey(autoGenerate = true)
     val id: Long = 0,
     val targetDistanceMeters: Double,
-    val points: List<LatLng>
+    val points: List<LatLng>,
+    val ratingUUID: String?,
+    val rating: Int = 0
 )

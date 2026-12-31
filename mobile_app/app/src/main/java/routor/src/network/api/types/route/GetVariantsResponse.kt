@@ -37,6 +37,9 @@ data class GetVariantsResponse(
         @SerialName("fitness_score")
         val fitnessScore: Double,
 
+        @SerialName("preferences_score")
+        val preferencesScore: Double,
+
         @SerialName("geojson")
         val geojson: GeoJsonPoints
     ) {

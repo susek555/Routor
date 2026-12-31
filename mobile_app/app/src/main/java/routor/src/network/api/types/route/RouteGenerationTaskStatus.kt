@@ -12,6 +12,7 @@ enum class RouteGenerationTaskStatusEnum {
     LOADING_GRAPH,
     SIMPLIFYING_GRAPH,
     GENERATING_ROUTE,
+    INCLUDING_PREFERENCES,
     COMPLETED,
     FAILED
 }

@@ -5,14 +5,13 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.channels.Channel
-import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
@@ -47,9 +46,15 @@ class RouteDetailsViewModel @Inject constructor(
 ) : ViewModel() {
     private val routeId = savedStateHandle.toRoute<RouteDetailsNavRoute>().routeId
 
+    // Refresh trigger for plannedRoute after rating update
+    private val _ratingRevision = MutableStateFlow(0)
+
     // Download followed route
     @OptIn(ExperimentalCoroutinesApi::class)
-    private val routeWithPlannedFlow = routesRepository.getRoute(routeId)
+    private val routeWithPlannedFlow = combine(
+        routesRepository.getRoute(routeId),
+        _ratingRevision
+    ) { route, _ -> route }
         .flatMapLatest { route ->
             if (route == null) {
                 flowOf(null to null)
@@ -114,30 +119,19 @@ class RouteDetailsViewModel @Inject constructor(
 
     fun onEvent(event: RouteDetailsEvent) {
         when (event) {
-            is RouteDetailsEvent.DeleteRoute -> {
-                val route = currentRoute ?: return
-                viewModelScope.launch {
-                    routesRepository.deleteRoute(route)
-                    _routeDeletedEvent.send(true)
-                }
-                _isRouteDialogOpen.value = false
-            }
-
-            is RouteDetailsEvent.EditRoute -> {
-                val route = currentRoute ?: return
-                viewModelScope.launch {
-                    routesRepository.updateRoute(route.copy(name = event.name))
-                }
-                _isRouteDialogOpen.value = false
-            }
-
             RouteDetailsEvent.HideRouteDialog -> {
                 _isRouteDialogOpen.value = false
             }
 
-            is RouteDetailsEvent.ShowEditRouteDialog -> {
+            is RouteDetailsEvent.ShowEditRouteNameDialog -> {
                 val route = currentRoute ?: return
-                setDialogConfig(DialogConfig.EDIT, route)
+                setDialogConfig(DialogConfig.EDIT_NAME, route)
+                _isRouteDialogOpen.value = true
+            }
+
+            RouteDetailsEvent.ShowEditRouteRatingDialog -> {
+                val route = currentRoute ?: return
+                setDialogConfig(DialogConfig.EDIT_RATING, route)
                 _isRouteDialogOpen.value = true
             }
 
@@ -147,6 +141,38 @@ class RouteDetailsViewModel @Inject constructor(
                 _isRouteDialogOpen.value = true
             }
 
+            is RouteDetailsEvent.DeleteRoute -> {
+                val route = currentRoute ?: return
+                viewModelScope.launch {
+                    routesRepository.deleteRoute(route)
+                    _routeDeletedEvent.send(true)
+                }
+                _isRouteDialogOpen.value = false
+            }
+
+            is RouteDetailsEvent.EditRouteName -> {
+                val route = currentRoute ?: return
+                viewModelScope.launch {
+                    routesRepository.updateRoute(route.copy(name = event.name))
+                }
+                _isRouteDialogOpen.value = false
+            }
+
+            is RouteDetailsEvent.EditRouteRating -> {
+                val planned = currentSuccessState?.plannedRoute ?: return
+                viewModelScope.launch {
+                    runCatching {
+                        plannedRoutesRepository.editRouteRating(planned.id, event.rating)
+                    }.onSuccess {
+                        _ratingRevision.value++
+                    }.onFailure { error ->
+                        if (error is CancellationException) throw error
+                        println("Failed to update rating for plannedRouteId=${planned.id}: $error")
+                    }
+                    _isRouteDialogOpen.value = false
+                }
+            }
+
             RouteDetailsEvent.FollowRouteAgain -> {
                 val state = currentSuccessState ?: return
                 val planned = state.plannedRoute
@@ -154,7 +180,9 @@ class RouteDetailsViewModel @Inject constructor(
                 val routeToFollow = if (planned != null) {
                     FollowedRoute(
                         distanceMeters = planned.targetDistanceMeters,
-                        points = planned.points
+                        points = planned.points,
+                        ratingUUID = planned.ratingUUID,
+                        rating = planned.rating
                     )
                 } else {
                     // If no route was followed, take recorded path as followed route
@@ -173,18 +201,35 @@ class RouteDetailsViewModel @Inject constructor(
     }
 
     private enum class DialogConfig {
-        EDIT, DELETE
+        EDIT_NAME, EDIT_RATING, DELETE,
     }
 
     private fun setDialogConfig(config: DialogConfig, route: Route) {
-        if(config == DialogConfig.EDIT){
+        if(config == DialogConfig.EDIT_NAME){
             _routeDialogConfig.value = dialogFactory.create(
-                ConfirmDialogConfigState.EditRoute,
-                onConfirm = { name -> onEvent(RouteDetailsEvent.EditRoute(name!!))},
+                ConfirmDialogConfigState.EditRouteName,
+                onConfirm = { result ->
+                    result.text?.let { name ->
+                        onEvent(RouteDetailsEvent.EditRouteName(name))
+                    }
+                },
                 onDismiss = { onEvent(RouteDetailsEvent.HideRouteDialog)},
                 baseTextState = route.name
             )
-        } else {
+        }
+        else if (config == DialogConfig.EDIT_RATING) {
+            _routeDialogConfig.value = dialogFactory.create(
+                ConfirmDialogConfigState.EditRouteRating,
+                onConfirm = { result ->
+                    result.rating?.let { rating ->
+                        onEvent(RouteDetailsEvent.EditRouteRating(rating))
+                    }
+                },
+                onDismiss = { onEvent(RouteDetailsEvent.HideRouteDialog) },
+                baseRating = currentSuccessState?.plannedRoute?.rating
+            )
+        }
+        else if(config == DialogConfig.DELETE) {
             _routeDialogConfig.value = dialogFactory.create(
                 ConfirmDialogConfigState.DeleteRoute,
                 onConfirm = { onEvent(RouteDetailsEvent.DeleteRoute)},
