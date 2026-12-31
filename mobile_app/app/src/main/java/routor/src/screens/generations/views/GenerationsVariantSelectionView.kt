@@ -34,6 +34,14 @@ fun GenerationsVariantSelectionView(
     MapHelper.SetupMapLifecycleEvents(mapView)
 
     val currentVariant = phase.currentVariant
+    val recommendationText = if (currentVariant != null) {
+        phase.recommendationLabel(
+            rankIndex = phase.currentIndex,
+            personalModelUsed = currentVariant.personalModelUsed
+        )
+    } else {
+        null
+    }
 
     // Redraw route on every variant change
     LaunchedEffect(currentVariant) {
@@ -86,6 +94,15 @@ fun GenerationsVariantSelectionView(
                     }
 
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        if (recommendationText != null) {
+                            AssistChip(
+                                onClick = {},
+                                enabled = false,
+                                label = { Text(recommendationText) }
+                            )
+                            Spacer(modifier = Modifier.height(4.dp))
+                        }
+
                         Text(
                             text = "Variant ${phase.currentIndex + 1} of ${phase.variants.size}",
                             style = MaterialTheme.typography.titleMedium,

@@ -53,7 +53,8 @@ sealed interface GenerationsPhase {
 
     data class SelectingVariant(
         val variants: List<GetVariantsResponse.RouteVariantDto>,
-        val currentIndex: Int = 0
+        val currentIndex: Int = 0,
+        val personalModelUsed: Boolean = false
     ) : GenerationsPhase {
         val currentVariant: GetVariantsResponse.RouteVariantDto?
             get() = variants.getOrNull(currentIndex)
@@ -63,6 +64,19 @@ sealed interface GenerationsPhase {
 
         val hasNext: Boolean
             get() = currentIndex < variants.lastIndex
+
+        fun recommendationLabel(
+            rankIndex: Int,
+            personalModelUsed: Boolean
+        ): String? {
+            if (!personalModelUsed) return null
+            return when (rankIndex) {
+                0 -> "Best for you"
+                1 -> "2nd best for you"
+                2 -> "3rd best for you"
+                else -> null
+            }
+        }
     }
 
     data class Error(

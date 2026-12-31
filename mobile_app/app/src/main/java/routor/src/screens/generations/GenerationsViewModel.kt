@@ -112,12 +112,12 @@ class GenerationsViewModel @Inject constructor(
                         when (wsStatus.state) {
                             RouteGenerationTaskStatusEnum.LOADING_GRAPH,
                             RouteGenerationTaskStatusEnum.SIMPLIFYING_GRAPH,
-                            RouteGenerationTaskStatusEnum.GENERATING_ROUTE -> {
+                            RouteGenerationTaskStatusEnum.GENERATING_ROUTE,
+                            RouteGenerationTaskStatusEnum.INCLUDING_PREFERENCES -> {
                                 _uiState.update {
                                     it.copy(phase = GenerationsPhase.Generating(updatedSteps))
                                 }
                             }
-                            RouteGenerationTaskStatusEnum.INCLUDING_PREFERENCES,
 
                             RouteGenerationTaskStatusEnum.FAILED -> {
                                 val errorMsg = (wsStatus.payload as? FailedRouteGenerationTaskStatus)?.errorMessage
@@ -139,6 +139,7 @@ class GenerationsViewModel @Inject constructor(
                                             phase = GenerationsPhase.SelectingVariant(
                                                 variants = variants,
                                                 currentIndex = 0,
+                                                personalModelUsed = variants.first().personalModelUsed
                                             ),
                                         )
                                     }

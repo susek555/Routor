@@ -48,6 +48,6 @@ class GenerationsRepository @Inject constructor(
 
     suspend fun getRouteVariants(taskId: String): List<GetVariantsResponse.RouteVariantDto> {
         val response = routeApi.getVariants(taskId)
-        return response.variants.sortedBy { it.variantIndex }
+        return response.variants.sortedByDescending { it.preferencesScore }
     }
 }
