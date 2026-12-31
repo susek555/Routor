@@ -10,6 +10,7 @@ class RouteVariantResponse(BaseModel):
     distance_meters: int
     fitness_score: float
     preferences_score: float
+    personal_model_used: bool
     geojson: dict[str, Any]
 
     model_config = ConfigDict(from_attributes=True)

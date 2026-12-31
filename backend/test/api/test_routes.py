@@ -348,6 +348,7 @@ class TestGetTaskRoutesEndpoint:
             variant_index=1,
             distance_meters=10050,
             fitness_score=0.94,
+            personal_model_used=True,
             geojson={"type": "LineString", "coordinates": [[21.01, 52.22], [21.02, 52.23]]},
         )
         mock_variant_2 = MagicMock(
@@ -355,6 +356,7 @@ class TestGetTaskRoutesEndpoint:
             variant_index=2,
             distance_meters=9980,
             fitness_score=0.91,
+            personal_model_used=False,
             geojson={"type": "LineString", "coordinates": [[21.01, 52.22], [21.03, 52.24]]},
         )
         mock_get_variants.return_value = [mock_variant_1, mock_variant_2]
@@ -372,6 +374,8 @@ class TestGetTaskRoutesEndpoint:
             assert data["variants"][0]["variant_index"] == 1
             assert data["variants"][0]["distance_meters"] == 10050
             assert data["variants"][0]["fitness_score"] == pytest.approx(0.94)
+            assert data["variants"][0]["personal_model_used"] is True
+            assert data["variants"][1]["personal_model_used"] is False
 
             mock_get_variants.assert_awaited_once_with(mock_db_session, task_id)
         finally:
