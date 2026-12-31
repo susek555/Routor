@@ -32,6 +32,7 @@ CREATE TABLE IF NOT EXISTS route_variants (
     distance_meters INTEGER NOT NULL,
     fitness_score DOUBLE PRECISION NOT NULL,
     preferences_score DOUBLE PRECISION NOT NULL,
+    personal_model_used BOOLEAN NOT NULL,
     geojson JSONB NOT NULL,
     features JSONB NOT NULL,
     created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,

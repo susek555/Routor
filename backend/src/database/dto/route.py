@@ -10,3 +10,4 @@ class CalculatedVariantDTO(BaseModel):
     geojson: dict[str, Any]
     features: dict[str, float]
     preferences_score: float
+    personal_model_used: bool

@@ -1,7 +1,5 @@
 from dataclasses import dataclass, field
 
-from src.generate_routes.algorithm.evaluator_params import BoundingBox, BoundingBoxEnum
-
 
 @dataclass(frozen=True)
 class WalkerParams:
@@ -9,9 +7,6 @@ class WalkerParams:
 
     alpha: float
     beta: float
-
-    # Bounding-box threshold for coarse proximity checks (~60m default)
-    bounding_box: BoundingBox = field(default_factory=lambda: BoundingBoxEnum.M_60.value)
 
     # Spatial corridor distance boundaries
     hard_proximity_dist_meters: float = 25.0

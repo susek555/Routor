@@ -63,6 +63,7 @@ class TestSaveRouteVariantsSync:
                 distance_meters=5000.0,
                 fitness_score=0.92,
                 preferences_score=0.85,
+                personal_model_used=True,
                 features={"park_ratio": 0.6},
                 geojson={"type": "LineString", "coordinates": [[21.0, 52.2], [21.01, 52.21]]},
             ),
@@ -71,6 +72,7 @@ class TestSaveRouteVariantsSync:
                 distance_meters=5150.0,
                 fitness_score=0.88,
                 preferences_score=0.80,
+                personal_model_used=False,
                 features={"park_ratio": 0.4},
                 geojson={"type": "LineString", "coordinates": [[21.0, 52.2], [21.02, 52.22]]},
             ),
@@ -96,7 +98,9 @@ class TestSaveRouteVariantsSync:
         assert entities[0].distance_meters == pytest.approx(5000.0)
         assert entities[0].fitness_score == pytest.approx(0.92)
         assert entities[0].preferences_score == pytest.approx(0.85)
+        assert entities[0].personal_model_used is True
         assert entities[0].features == {"park_ratio": 0.6}
+        assert entities[1].personal_model_used is False
         assert before_call <= entities[0].created_at <= after_call
         assert entities[0].expires_at == entities[0].created_at + timedelta(hours=12)
         mock_sync_session.flush.assert_called_once()

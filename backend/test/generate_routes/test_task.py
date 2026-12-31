@@ -56,6 +56,7 @@ def _configure_success_mocks(
     mock_redis_client,
     variants=None,
     scores=None,
+    used_base_weights: bool = True,
 ):
     mock_redis_from_url.return_value = mock_redis_client
 
@@ -80,8 +81,9 @@ def _configure_success_mocks(
     mock_variant_gen.generate.side_effect = resolved_variants
     mock_variant_gen_cls.return_value = mock_variant_gen
 
+    resolved_scores = scores if scores is not None else [0.1] * len(resolved_variants)
     mock_prefs = MagicMock()
-    mock_prefs.score_sync.return_value = scores if scores is not None else [0.1] * len(resolved_variants)
+    mock_prefs.score_sync.return_value = (resolved_scores, used_base_weights)
     mock_prefs_cls.return_value = mock_prefs
 
     return mock_dist_calc
@@ -149,6 +151,7 @@ class TestGenerateRouteTaskExecutionFlow:
             mock_prefs_cls,
             mock_redis_client,
             scores=[0.1, 0.2, 0.3, 0.4, 0.5],
+            used_base_weights=False,
         )
 
         mock_self = MagicMock()
@@ -174,6 +177,7 @@ class TestGenerateRouteTaskExecutionFlow:
         assert variants[0].distance_meters == 10042
         assert variants[0].fitness_score == pytest.approx(0.95)
         assert variants[0].preferences_score == pytest.approx(0.1)
+        assert variants[0].personal_model_used is True
         assert variants[0].geojson["type"] == "LineString"
         assert variants[0].geojson["coordinates"] == [[21.0123, 52.2298], [21.02, 52.23]]
 
@@ -242,6 +246,7 @@ class TestGenerateRouteTaskExecutionFlow:
                 None,
             ],
             scores=[0.6, 0.4],
+            used_base_weights=True,
         )
 
         mock_self = MagicMock()
@@ -253,6 +258,7 @@ class TestGenerateRouteTaskExecutionFlow:
         variants = mock_save_variants.call_args.kwargs["variants"]
         assert len(variants) == 2
         assert [v.preferences_score for v in variants] == [pytest.approx(0.6), pytest.approx(0.4)]
+        assert all(v.personal_model_used is False for v in variants)
         mock_send_push.assert_called_once_with(
             fcm_token=sample_payload_dict["fcm_token"],
             title="Routes are ready!",

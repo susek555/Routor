@@ -30,6 +30,7 @@ def mock_factory():
     factory = MagicMock()
     eval_bundle = MagicMock()
     eval_bundle.model = MagicMock()
+    eval_bundle.used_base_weights = False
 
     train_bundle = MagicMock()
     train_bundle.model = MagicMock()
@@ -87,13 +88,14 @@ class TestPreferencesServiceMapping:
 class TestPreferencesServiceScore:
     @pytest.mark.asyncio
     async def test_score_returns_empty_list_for_empty_variants(self, mock_async_session, mock_factory):
-        """Returns an empty list without building model when no variants are provided."""
+        """Returns an empty list and base-weights flag without building model when no variants are provided."""
         ranker = MagicMock()
         service = PreferencesService(model_factory=mock_factory, ranker=ranker)
 
-        scores = await service.score(mock_async_session, uuid.uuid4(), [])
+        scores, used_base_weights = await service.score(mock_async_session, uuid.uuid4(), [])
 
         assert scores == []
+        assert used_base_weights is True
         mock_factory.build_for_evaluation.assert_not_awaited()
         ranker.score.assert_not_called()
 
@@ -106,9 +108,10 @@ class TestPreferencesServiceScore:
         user_id = uuid.uuid4()
         variants = [MagicMock(), MagicMock()]
 
-        scores = await service.score(mock_async_session, user_id, variants)
+        scores, used_base_weights = await service.score(mock_async_session, user_id, variants)
 
         assert scores == [0.9, 0.4]
+        assert used_base_weights is False
         mock_factory.build_for_evaluation.assert_awaited_once_with(mock_async_session, user_id)
         ranker.score.assert_called_once_with(
             mock_factory.build_for_evaluation.return_value.model,
@@ -116,15 +119,15 @@ class TestPreferencesServiceScore:
         )
 
     def test_score_sync_returns_zeros_when_user_id_is_none(self, mock_factory):
-        """Returns zeroed scores without opening a DB session when user_id is None."""
+        """Returns zeroed scores and used_base_weights=True without opening a DB session when user_id is None."""
         service = PreferencesService(model_factory=mock_factory)
         variants = [MagicMock(), MagicMock(), MagicMock()]
 
-        assert service.score_sync(None, variants) == [0.0, 0.0, 0.0]
+        assert service.score_sync(None, variants) == ([0.0, 0.0, 0.0], True)
 
     @patch(f"{SERVICE_MODULE_PATH}.AsyncSessionLocal")
     def test_score_sync_commits_on_success(self, mock_session_local, mock_factory):
-        """Commits session and returns scores in synchronous Celery wrapper."""
+        """Commits session and returns (scores, used_base_weights) in synchronous Celery wrapper."""
         mock_session = MagicMock()
         mock_session.commit = AsyncMock()
         mock_session.rollback = AsyncMock()
@@ -134,9 +137,10 @@ class TestPreferencesServiceScore:
         ranker.score.return_value = [0.75]
         service = PreferencesService(model_factory=mock_factory, ranker=ranker)
 
-        scores = service.score_sync(uuid.uuid4(), [MagicMock()])
+        scores, used_base_weights = service.score_sync(uuid.uuid4(), [MagicMock()])
 
         assert scores == [0.75]
+        assert used_base_weights is False
         mock_session.commit.assert_awaited_once()
         mock_session.rollback.assert_not_awaited()
 

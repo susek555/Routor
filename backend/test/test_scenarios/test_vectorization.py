@@ -11,7 +11,7 @@ from src.generate_routes.algorithm.checkpoint_refiner import CheckpointRefiner
 from src.generate_routes.algorithm.checkpoints_generator import CheckpointsGenerator
 from src.generate_routes.algorithm.common_utils import AreaDistanceCalculator, get_heading_rad, haversine
 from src.generate_routes.algorithm.evaluator import RouteEvaluator
-from src.generate_routes.algorithm.evaluator_params import BoundingBoxEnum, EvaluatorParams
+from src.generate_routes.algorithm.evaluator_params import EvaluatorParams
 from src.generate_routes.algorithm.snapper import Snapper
 from src.generate_routes.algorithm.subgrapher import Subgrapher
 from src.generate_routes.algorithm.vns.vns_generator import VNSLoopGenerator

@@ -32,6 +32,7 @@ def save_route_variants_sync(
             distance_meters=variant.distance_meters,
             fitness_score=variant.fitness_score,
             preferences_score=variant.preferences_score,
+            personal_model_used=variant.personal_model_used,
             features=variant.features,
             geojson=variant.geojson,
             created_at=now,

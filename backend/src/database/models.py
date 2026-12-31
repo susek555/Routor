@@ -115,6 +115,7 @@ class RouteVariant(Base):
     distance_meters: Mapped[int] = mapped_column(Integer, nullable=False)
     fitness_score: Mapped[float] = mapped_column(Float, nullable=False)
     preferences_score: Mapped[float] = mapped_column(Float, nullable=False)
+    personal_model_used: Mapped[bool] = mapped_column(Boolean, nullable=False)
     geojson: Mapped[dict[str, Any]] = mapped_column(JSONB, nullable=False)
     features: Mapped[dict[str, Any]] = mapped_column(JSONB, nullable=False)
     created_at: Mapped[datetime] = mapped_column(

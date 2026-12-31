@@ -50,6 +50,7 @@ def update_task_state(task_id: str, payload: TaskState, r: redis.Redis):
 def _to_calculated_variant_dto(
     variant: GeneratedRouteVariant,
     preferences_score: float = 0.0,
+    personal_model_used: bool = False,
 ) -> CalculatedVariantDTO:
     coordinates = [[pt.longitude, pt.latitude] for pt in variant.reconstructed_points]
     return CalculatedVariantDTO(
@@ -62,6 +63,7 @@ def _to_calculated_variant_dto(
         },
         features=variant.attributes.to_feature_dict(),
         preferences_score=preferences_score,
+        personal_model_used=personal_model_used,
     )
 
 
@@ -151,18 +153,19 @@ def generate_route_task(self, payload_dict: dict) -> None:
         update_task_state(task_id, TaskState(state=TaskStateEnum.INCLUDING_PREFERENCES), r)
 
         preferences_service = PreferencesService()
-        preferences_scores = preferences_service.score_sync(
+        preferences_scores, used_base_weights = preferences_service.score_sync(
             user_id=payload.user_id,
             variants=generated_variants,
         )
-        preferences_scores = preferences_service.score_sync(
-            user_id=payload.user_id,
-            variants=generated_variants,
-        )
+        personal_model_used = not used_base_weights
 
         # --- 5. SAVE TO DATABASE (with attributes) ---
         calculated_variants = [
-            _to_calculated_variant_dto(variant, preferences_score=score)
+            _to_calculated_variant_dto(
+                variant,
+                preferences_score=score,
+                personal_model_used=personal_model_used,
+            )
             for variant, score in zip(generated_variants, preferences_scores, strict=True)
         ]
         save_route_variants_sync(

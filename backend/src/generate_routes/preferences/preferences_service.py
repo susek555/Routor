@@ -66,34 +66,35 @@ class PreferencesService:
         session: AsyncSession,
         user_id: uuid.UUID,
         variants: list[GeneratedRouteVariant],
-    ) -> list[float]:
-        """Scores generated route variants using the evaluation model for the user."""
+    ) -> tuple[list[float], bool]:
+        """Scores generated route variants; returns (scores, used_base_weights)."""
         if not variants:
-            return []
+            return [], True
 
         factory = self._get_factory()
         bundle = await factory.build_for_evaluation(session, user_id)
-        return self.ranker.score(bundle.model, variants)
+        scores = self.ranker.score(bundle.model, variants)
+        return scores, bundle.used_base_weights
 
     def score_sync(
         self,
         user_id: uuid.UUID | None,
         variants: list[GeneratedRouteVariant],
-    ) -> list[float]:
-        """Synchronous wrapper for Celery workers."""
+    ) -> tuple[list[float], bool]:
+        """Synchronous wrapper for Celery workers; returns (scores, used_base_weights)."""
         if not variants or user_id is None:
-            return [0.0] * len(variants)
+            return [0.0] * len(variants), True
 
-        async def _run() -> list[float]:
+        async def _run() -> tuple[list[float], bool]:
             async with AsyncSessionLocal() as session:
                 try:
-                    scores = await self.score(
+                    scores, used_base_weights = await self.score(
                         session=session,
                         user_id=user_id,
                         variants=variants,
                     )
                     await session.commit()
-                    return scores
+                    return scores, used_base_weights
                 except Exception:
                     await session.rollback()
                     raise
