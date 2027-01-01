@@ -13,10 +13,13 @@ import androidx.lifecycle.compose.LifecycleEventEffect
 import org.maplibre.android.MapLibre
 import org.maplibre.android.WellKnownTileServer
 import org.maplibre.android.camera.CameraUpdateFactory
-import org.maplibre.android.geometry.LatLngBounds
 import org.maplibre.android.geometry.LatLng
+import org.maplibre.android.geometry.LatLngBounds
 import org.maplibre.android.maps.MapView
 import org.maplibre.android.maps.Style
+import org.maplibre.android.style.expressions.Expression
+import org.maplibre.android.style.layers.CircleLayer
+import org.maplibre.android.style.layers.LineLayer
 import org.maplibre.android.style.layers.Property
 import org.maplibre.android.style.layers.PropertyFactory
 import org.maplibre.android.style.layers.SymbolLayer
@@ -27,13 +30,11 @@ import org.maplibre.geojson.LineString
 import org.maplibre.geojson.Point
 import routor.R
 
-
-
 object MapHelper {
     private const val MAP_STYLE_URL = "https://tiles.openfreemap.org/styles/liberty"
-    private const val USER_ICON_ID = "user-icon"
-    private const val USER_SOURCE_ID = "user-source"
+    private const val USER_BORDER_LAYER_ID = "user-border-layer"
     private const val USER_LAYER_ID = "user-layer"
+    private const val USER_SOURCE_ID = "user-source"
     private const val ROUTE_SOURCE_ID = "route-source"
     private const val ROUTE_LAYER_ID = "route-layer"
     private const val START_ICON_ID = "start-icon"
@@ -67,30 +68,35 @@ object MapHelper {
         return bitmap
     }
 
-    private fun setupUserLocationLayer(style: Style, context: Context) {
-        val bitmap = getBitmapFromVectorDrawable(context, R.drawable.user_location_dot)
-        style.addImage(USER_ICON_ID, bitmap)
-
+    private fun setupUserLocationLayer(style: Style) {
         val emptySource = GeoJsonSource(USER_SOURCE_ID)
         style.addSource(emptySource)
 
-        // TODO probably turn off rotation due to visual bugs
+        val borderLayer = CircleLayer(USER_BORDER_LAYER_ID, USER_SOURCE_ID).apply {
+            setProperties(
+                PropertyFactory.circleRadius(9f),
+                PropertyFactory.circleColor(android.graphics.Color.WHITE),
+                PropertyFactory.circlePitchAlignment(Property.CIRCLE_PITCH_ALIGNMENT_MAP)
+            )
+        }
 
-        val symbolLayer = SymbolLayer(USER_LAYER_ID, USER_SOURCE_ID)
-        symbolLayer.setProperties(
-            PropertyFactory.iconImage(USER_ICON_ID),
-            PropertyFactory.iconAllowOverlap(true),
-            PropertyFactory.iconIgnorePlacement(true),
-            PropertyFactory.iconRotationAlignment(Property.ICON_ROTATION_ALIGNMENT_VIEWPORT),
-        )
-        style.addLayer(symbolLayer)
+        val dotLayer = CircleLayer(USER_LAYER_ID, USER_SOURCE_ID).apply {
+            setProperties(
+                PropertyFactory.circleRadius(6.5f),
+                PropertyFactory.circleColor(android.graphics.Color.parseColor("#4285F4")),
+                PropertyFactory.circlePitchAlignment(Property.CIRCLE_PITCH_ALIGNMENT_MAP)
+            )
+        }
+
+        style.addLayer(borderLayer)
+        style.addLayerAbove(dotLayer, USER_BORDER_LAYER_ID)
     }
 
     private fun setupRouteLayer(style: Style) {
         val geoJsonSource = GeoJsonSource(ROUTE_SOURCE_ID)
         style.addSource(geoJsonSource)
 
-        val lineLayer = org.maplibre.android.style.layers.LineLayer(ROUTE_LAYER_ID, ROUTE_SOURCE_ID)
+        val lineLayer = LineLayer(ROUTE_LAYER_ID, ROUTE_SOURCE_ID)
         lineLayer.setProperties(
             PropertyFactory.lineColor(android.graphics.Color.parseColor("#4285F4")),
             PropertyFactory.lineWidth(5f),
@@ -99,8 +105,8 @@ object MapHelper {
             PropertyFactory.lineOpacity(0.8f)
         )
 
-        if (style.getLayer(USER_LAYER_ID) != null) {
-            style.addLayerBelow(lineLayer, USER_LAYER_ID)
+        if (style.getLayer(USER_BORDER_LAYER_ID) != null) {
+            style.addLayerBelow(lineLayer, USER_BORDER_LAYER_ID)
         } else {
             style.addLayer(lineLayer)
         }
@@ -118,7 +124,9 @@ object MapHelper {
             PropertyFactory.iconImage(START_ICON_ID),
             PropertyFactory.iconAllowOverlap(true),
             PropertyFactory.iconIgnorePlacement(true),
-            PropertyFactory.iconRotationAlignment(Property.ICON_ROTATION_ALIGNMENT_VIEWPORT)
+            PropertyFactory.iconRotationAlignment(Property.ICON_ROTATION_ALIGNMENT_VIEWPORT),
+            PropertyFactory.iconPitchAlignment(Property.ICON_PITCH_ALIGNMENT_MAP),
+            PropertyFactory.iconKeepUpright(false)
         )
 
         style.addLayerAbove(symbolLayer, ROUTE_LAYER_ID)
@@ -136,7 +144,9 @@ object MapHelper {
             PropertyFactory.iconImage(END_ICON_ID),
             PropertyFactory.iconAllowOverlap(true),
             PropertyFactory.iconIgnorePlacement(true),
-            PropertyFactory.iconRotationAlignment(Property.ICON_ROTATION_ALIGNMENT_VIEWPORT)
+            PropertyFactory.iconRotationAlignment(Property.ICON_ROTATION_ALIGNMENT_VIEWPORT),
+            PropertyFactory.iconPitchAlignment(Property.ICON_PITCH_ALIGNMENT_MAP),
+            PropertyFactory.iconKeepUpright(false)
         )
 
         style.addLayerAbove(symbolLayer, ROUTE_LAYER_ID)
@@ -181,8 +191,10 @@ object MapHelper {
         val symbolLayer = SymbolLayer(ARROW_LAYER_ID, ARROW_SOURCE_ID).apply {
             setProperties(
                 PropertyFactory.iconImage(ARROW_ICON_ID),
-                PropertyFactory.iconRotate(org.maplibre.android.style.expressions.Expression.get("bearing")),
+                PropertyFactory.iconRotate(Expression.get("bearing")),
                 PropertyFactory.iconRotationAlignment(Property.ICON_ROTATION_ALIGNMENT_MAP),
+                PropertyFactory.iconPitchAlignment(Property.ICON_PITCH_ALIGNMENT_MAP),
+                PropertyFactory.iconKeepUpright(false),
                 PropertyFactory.iconAllowOverlap(true),
                 PropertyFactory.iconIgnorePlacement(true)
             )
@@ -194,7 +206,7 @@ object MapHelper {
     private fun setupPlannedRouteLayer(style: Style) {
         style.addSource(GeoJsonSource(PLANNED_ROUTE_SOURCE_ID))
 
-        val lineLayer = org.maplibre.android.style.layers.LineLayer(PLANNED_ROUTE_LAYER_ID, PLANNED_ROUTE_SOURCE_ID).apply {
+        val lineLayer = LineLayer(PLANNED_ROUTE_LAYER_ID, PLANNED_ROUTE_SOURCE_ID).apply {
             setProperties(
                 PropertyFactory.lineColor(android.graphics.Color.parseColor("#7E57C2")),
                 PropertyFactory.lineWidth(5f),
@@ -218,8 +230,10 @@ object MapHelper {
         val arrowLayer = SymbolLayer(PLANNED_ARROW_LAYER_ID, PLANNED_ARROW_SOURCE_ID).apply {
             setProperties(
                 PropertyFactory.iconImage(ARROW_ICON_ID),
-                PropertyFactory.iconRotate(org.maplibre.android.style.expressions.Expression.get("bearing")),
+                PropertyFactory.iconRotate(Expression.get("bearing")),
                 PropertyFactory.iconRotationAlignment(Property.ICON_ROTATION_ALIGNMENT_MAP),
+                PropertyFactory.iconPitchAlignment(Property.ICON_PITCH_ALIGNMENT_MAP),
+                PropertyFactory.iconKeepUpright(false),
                 PropertyFactory.iconAllowOverlap(true),
                 PropertyFactory.iconIgnorePlacement(true)
             )
@@ -233,15 +247,16 @@ object MapHelper {
 
         mapView.getMapAsync { map ->
             map.setStyle(MAP_STYLE_URL) { style ->
+                if (hasUserLocation) {
+                    setupUserLocationLayer(style)
+                }
 
                 setupRouteLayer(style)
                 setupRouteArrowsLayer(style)
                 setupPlannedRouteLayer(style)
                 setupRouteStartLayer(style, context)
 
-                if (hasUserLocation) {
-                    setupUserLocationLayer(style, context)
-                } else {
+                if (!hasUserLocation) {
                     setupRouteEndLayer(style, context)
                 }
             }
@@ -326,7 +341,7 @@ object MapHelper {
     }
 
     @Composable
-    fun SetupMapLifecycleEvents(mapView: MapView){
+    fun SetupMapLifecycleEvents(mapView: MapView) {
         LifecycleEventEffect(Lifecycle.Event.ON_CREATE) { mapView.onCreate(null) }
         LifecycleEventEffect(Lifecycle.Event.ON_START) { mapView.onStart() }
         LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { mapView.onResume() }
@@ -353,7 +368,6 @@ object MapHelper {
             val style = map.style ?: return@getMapAsync
             val userSource = style.getSourceAs<GeoJsonSource>(USER_SOURCE_ID) ?: return@getMapAsync
 
-            // animation
             val oldAnimator = mapView.getTag(R.id.map_animator_tag) as? ValueAnimator
             val newAnimator = animateLocation(userSource, oldAnimator, newLocation)
             mapView.setTag(R.id.map_animator_tag, newAnimator)
@@ -367,7 +381,6 @@ object MapHelper {
         routeSource: GeoJsonSource? = null,
         previousRoutePoints: List<Point> = emptyList()
     ): ValueAnimator? {
-
         val lastFeature = userSource.querySourceFeatures(null).firstOrNull()
         val lastPoint = lastFeature?.geometry() as? Point
 
@@ -390,10 +403,8 @@ object MapHelper {
                 val lat = lastPoint.latitude() + (destPoint.latitude - lastPoint.latitude()) * fraction
                 val intermediatePoint = Point.fromLngLat(lon, lat)
 
-                // Animate dot always
                 userSource.setGeoJson(Feature.fromGeometry(intermediatePoint))
 
-                // Route only if source passed
                 if (routeSource != null) {
                     val updatedRoute = previousRoutePoints + intermediatePoint
                     routeSource.setGeoJson(Feature.fromGeometry(LineString.fromLngLats(updatedRoute)))
@@ -416,16 +427,13 @@ object MapHelper {
                 return@getMapAsync
             }
 
-            // start green point
             val firstPoint = Point.fromLngLat(points.first().longitude, points.first().latitude)
             startSource.setGeoJson(Feature.fromGeometry(firstPoint))
 
             if (points.size >= 2) {
-                // all previous points on route
                 val mapboxPoints = points.map { Point.fromLngLat(it.longitude, it.latitude) }
                 val previousPoints = mapboxPoints.dropLast(1)
 
-                // animation
                 val oldAnimator = mapView.getTag(R.id.map_animator_tag) as? ValueAnimator
                 val newAnimator = animateLocation(
                     userSource = userSource,
@@ -469,15 +477,12 @@ object MapHelper {
                     return@getStyle
                 }
 
-                // start green point
                 val firstPoint = Point.fromLngLat(points.first().longitude, points.first().latitude)
                 startSource.setGeoJson(Feature.fromGeometry(firstPoint))
 
-                // finish point
                 val lastPoint = Point.fromLngLat(points.last().longitude, points.last().latitude)
                 endSource.setGeoJson(Feature.fromGeometry(lastPoint))
 
-                // route + 4 direction arrows
                 if (points.size >= 2) {
                     val mapboxPoints = points.map { Point.fromLngLat(it.longitude, it.latitude) }
                     routeSource.setGeoJson(Feature.fromGeometry(LineString.fromLngLats(mapboxPoints)))
@@ -511,11 +516,6 @@ object MapHelper {
         }
     }
 
-    @JvmName("zoomToRouteFromPoints")
-    fun zoomToRoute(mapView: MapView, points: List<routor.src.data.types.Point>, paddingPx: Int = 150) {
-        zoomToRoute(mapView, points.map { LatLng(it.latitude, it.longitude) }, paddingPx)
-    }
-
     fun displayPlannedRoute(mapView: MapView, points: List<LatLng>) {
         mapView.getMapAsync { map ->
             map.getStyle { style ->
@@ -533,10 +533,6 @@ object MapHelper {
                 arrowSource?.setGeoJson(buildDirectionArrows(points))
             }
         }
-    }
-
-    fun clearPlannedRoute(mapView: MapView) {
-        displayPlannedRoute(mapView, emptyList())
     }
 
     fun getPickerMapView(

@@ -68,8 +68,8 @@ class LocationRepository @Inject constructor(
     fun handleLocationUpdate(latitude: Double, longitude: Double) {
         _currentLocation.value = LatLng(latitude, longitude)
         points += _currentLocation.value!!
-        var distanceMeters: Float = 0f
-        var speedKilometers: Float = 0f
+        var distanceMeters = 0f
+        var speedKilometers = 0f
         val currentTimeMillis = System.currentTimeMillis()
 
         lastPoint?.let { last ->
@@ -77,7 +77,6 @@ class LocationRepository @Inject constructor(
                 last.first, last.second, latitude, longitude
             )
 
-            // TODO check detect stop condition
             if (distanceMeters < 3.0f) return
 
             speedKilometers = LocationStatsHelper.calculateSpeedKilometers(

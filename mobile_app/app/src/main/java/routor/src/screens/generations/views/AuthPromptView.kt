@@ -184,7 +184,6 @@ private fun PasswordTextField(
                 onClick = onToggleVisibility,
                 enabled = enabled,
             ) {
-                //TODO think about these icons and detatch state of one field from another
                 Icon(
                     imageVector = if (passwordVisible) {
                         Icons.Rounded.Edit
