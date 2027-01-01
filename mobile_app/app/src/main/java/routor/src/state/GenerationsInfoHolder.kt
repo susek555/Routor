@@ -14,4 +14,10 @@ class GenerationsInfoHolder @Inject constructor() {
     fun setTaskId(id: String?) {
         _taskId.value = id
     }
+
+    fun getTaskId(): String? = _taskId.value
+
+    fun clearTaskId() {
+        _taskId.value = null
+    }
 }

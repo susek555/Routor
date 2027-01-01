@@ -41,6 +41,7 @@ class GenerationsViewModel @Inject constructor(
     val effects = _effects.receiveAsFlow()
 
     private var generationJob: Job? = null
+    private var activeTaskId: String? = null
 
     init {
         viewModelScope.launch {
@@ -52,6 +53,15 @@ class GenerationsViewModel @Inject constructor(
                             centerPoint = state.centerPoint ?: loc
                         )
                     }
+                }
+            }
+        }
+
+        viewModelScope.launch {
+            generationsInfoHolder.taskId.collect { savedTaskId ->
+                val normalizedId = savedTaskId?.takeIf { it.isNotBlank() }
+                if (normalizedId != null && normalizedId != activeTaskId) {
+                    resumeTaskGeneration(normalizedId)
                 }
             }
         }
@@ -97,7 +107,6 @@ class GenerationsViewModel @Inject constructor(
             _uiState.update {
                 it.copy(phase = GenerationsPhase.Generating(steps = initialGenerationSteps()))
             }
-            var lastActiveOrder = GenerationStage.LOADING_GRAPH.order
 
             try {
                 // 1. POST
@@ -105,65 +114,99 @@ class GenerationsViewModel @Inject constructor(
                     center = center,
                     targetDistanceMeters = distanceMeters,
                 )
+                activeTaskId = taskId
                 generationsInfoHolder.setTaskId(taskId)
 
-                // 2. WS
-                generationsRepository.observeTaskProgress(taskId)
-                    .catch { e ->
-                        val currentSteps = (_uiState.value.phase as? GenerationsPhase.Generating)?.steps.orEmpty()
-                        _uiState.setError(
-                            message = e.localizedMessage ?: "WebSocket connection failed",
-                            steps = currentSteps,
-                        )
-                    }
-                    .collect { wsStatus ->
-                        mapStateToOrder(wsStatus.state)?.let { lastActiveOrder = it }
-                        val updatedSteps = buildStepsFromWsStatus(wsStatus, lastActiveOrder)
-
-                        when (wsStatus.state) {
-                            RouteGenerationTaskStatusEnum.LOADING_GRAPH,
-                            RouteGenerationTaskStatusEnum.SIMPLIFYING_GRAPH,
-                            RouteGenerationTaskStatusEnum.GENERATING_ROUTE,
-                            RouteGenerationTaskStatusEnum.INCLUDING_PREFERENCES -> {
-                                _uiState.update {
-                                    it.copy(phase = GenerationsPhase.Generating(updatedSteps))
-                                }
-                            }
-
-                            RouteGenerationTaskStatusEnum.FAILED -> {
-                                val errorMsg = (wsStatus.payload as? FailedRouteGenerationTaskStatus)?.errorMessage
-                                    ?: "Failed to generate route - unknown error"
-                                _uiState.setError(errorMsg, updatedSteps)
-                            }
-
-                            RouteGenerationTaskStatusEnum.COMPLETED -> {
-                                _uiState.update {
-                                    it.copy(phase = GenerationsPhase.Generating(updatedSteps))
-                                }
-
-                                val variants = generationsRepository.getRouteVariants(taskId)
-                                if (variants.isEmpty()) {
-                                    _uiState.setError("No route variants were returned.", updatedSteps)
-                                } else {
-                                    _uiState.update {
-                                        it.copy(
-                                            phase = GenerationsPhase.SelectingVariant(
-                                                variants = variants,
-                                                currentIndex = 0,
-                                                personalModelUsed = variants.first().personalModelUsed
-                                            ),
-                                        )
-                                    }
-                                }
-                            }
-                        }
-                    }
+                // 2. WS + downloading results
+                observeTaskPipeline(taskId)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
+                clearSavedTaskId()
                 _uiState.setError(e.localizedMessage ?: "Unknown error")
             }
         }
+    }
+
+    private fun resumeTaskGeneration(taskId: String) {
+        activeTaskId = taskId
+        generationJob?.cancel()
+        generationJob = viewModelScope.launch {
+            _uiState.update {
+                it.copy(phase = GenerationsPhase.Generating(steps = initialGenerationSteps()))
+            }
+
+            try {
+                observeTaskPipeline(taskId)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                clearSavedTaskId()
+                _uiState.setError(e.localizedMessage ?: "Failed to resume route generation")
+            }
+        }
+    }
+
+    private suspend fun observeTaskPipeline(taskId: String) {
+        var lastActiveOrder = GenerationStage.LOADING_GRAPH.order
+
+        generationsRepository.observeTaskProgress(taskId)
+            .catch { e ->
+                val currentSteps = (_uiState.value.phase as? GenerationsPhase.Generating)?.steps.orEmpty()
+                _uiState.setError(
+                    message = e.localizedMessage ?: "WebSocket connection failed",
+                    steps = currentSteps,
+                )
+            }
+            .collect { wsStatus ->
+                mapStateToOrder(wsStatus.state)?.let { lastActiveOrder = it }
+                val updatedSteps = buildStepsFromWsStatus(wsStatus, lastActiveOrder)
+
+                when (wsStatus.state) {
+                    RouteGenerationTaskStatusEnum.LOADING_GRAPH,
+                    RouteGenerationTaskStatusEnum.SIMPLIFYING_GRAPH,
+                    RouteGenerationTaskStatusEnum.GENERATING_ROUTE,
+                    RouteGenerationTaskStatusEnum.INCLUDING_PREFERENCES -> {
+                        _uiState.update {
+                            it.copy(phase = GenerationsPhase.Generating(updatedSteps))
+                        }
+                    }
+
+                    RouteGenerationTaskStatusEnum.FAILED -> {
+                        clearSavedTaskId()
+                        val errorMsg = (wsStatus.payload as? FailedRouteGenerationTaskStatus)?.errorMessage
+                            ?: "Failed to generate route - unknown error"
+                        _uiState.setError(errorMsg, updatedSteps)
+                    }
+
+                    RouteGenerationTaskStatusEnum.COMPLETED -> {
+                        _uiState.update {
+                            it.copy(phase = GenerationsPhase.Generating(updatedSteps))
+                        }
+
+                        val variants = generationsRepository.getRouteVariants(taskId)
+                        clearSavedTaskId()
+                        if (variants.isEmpty()) {
+                            _uiState.setError("No route variants were returned.", updatedSteps)
+                        } else {
+                            _uiState.update {
+                                it.copy(
+                                    phase = GenerationsPhase.SelectingVariant(
+                                        variants = variants,
+                                        currentIndex = 0,
+                                        personalModelUsed = variants.first().personalModelUsed
+                                    ),
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+    }
+
+    private fun clearSavedTaskId() {
+        activeTaskId = null
+        generationsInfoHolder.clearTaskId()
     }
 
     private fun selectNextVariant() {
@@ -188,6 +231,7 @@ class GenerationsViewModel @Inject constructor(
 
         viewModelScope.launch {
             val ratingUUID = plannedRoutesRepository.pickRoute(chosen.id)
+            clearSavedTaskId()
 
             activeRideHolder.setFollowedRoute(
                 FollowedRoute(
@@ -203,6 +247,7 @@ class GenerationsViewModel @Inject constructor(
 
     private fun resetToForm() {
         generationJob?.cancel()
+        clearSavedTaskId()
         _uiState.update { it.copy(phase = GenerationsPhase.Configuring) }
     }
 
