@@ -10,6 +10,7 @@ sealed interface GenerationsEvent {
     data object SelectPreviousVariant : GenerationsEvent
     data object ConfirmVariant : GenerationsEvent
     data object ResetToForm : GenerationsEvent
+    data object UseCurrentLocation : GenerationsEvent
 }
 
 sealed interface GenerationsEffect {

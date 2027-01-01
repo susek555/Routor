@@ -64,10 +64,12 @@ fun GenerationsScreen(
                 when (val phase = uiState.phase) {
                     is GenerationsPhase.Configuring -> {
                         GenerationsConfiguringView(
+                            currentLocation = uiState.currentLocation,
                             centerPoint = uiState.centerPoint,
                             targetDistanceKm = uiState.targetDistanceKm,
                             onDistanceChanged = { viewModel.onEvent(GenerationsEvent.DistanceChanged(it)) },
                             onCenterPointChanged = { viewModel.onEvent(GenerationsEvent.CenterPointChanged(it)) },
+                            onUseCurrentLocation = { viewModel.onEvent(GenerationsEvent.UseCurrentLocation) },
                             onStartGeneration = { viewModel.onEvent(GenerationsEvent.StartGeneration) },
                             onLogout = { authViewModel.onEvent(AuthEvent.Logout) },
                         )

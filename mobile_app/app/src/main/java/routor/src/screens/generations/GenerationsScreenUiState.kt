@@ -86,6 +86,7 @@ sealed interface GenerationsPhase {
 }
 
 data class GenerationsScreenUiState(
+    val currentLocation: LatLng? = null,
     val centerPoint: LatLng? = null,
     val targetDistanceKm: Float = 5.0f,
     val phase: GenerationsPhase = GenerationsPhase.Configuring

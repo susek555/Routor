@@ -45,8 +45,13 @@ class GenerationsViewModel @Inject constructor(
     init {
         viewModelScope.launch {
             locationRepository.currentLocation.collect { loc ->
-                if (loc != null && _uiState.value.centerPoint == null) {
-                    _uiState.update { it.copy(centerPoint = loc) }
+                if (loc != null) {
+                    _uiState.update { state ->
+                        state.copy(
+                            currentLocation = loc,
+                            centerPoint = state.centerPoint ?: loc
+                        )
+                    }
                 }
             }
         }
@@ -61,6 +66,7 @@ class GenerationsViewModel @Inject constructor(
             is GenerationsEvent.SelectPreviousVariant -> selectPreviousVariant()
             is GenerationsEvent.ConfirmVariant -> confirmSelectedVariant()
             is GenerationsEvent.ResetToForm -> resetToForm()
+            is GenerationsEvent.UseCurrentLocation -> useCurrentLocation()
         }
     }
 
@@ -70,6 +76,11 @@ class GenerationsViewModel @Inject constructor(
 
     private fun onCenterPointChanged(newCenter: LatLng) {
         _uiState.update { it.copy(centerPoint = newCenter) }
+    }
+
+    private fun useCurrentLocation() {
+        val gpsPoint = _uiState.value.currentLocation ?: return
+        _uiState.update { it.copy(centerPoint = gpsPoint) }
     }
 
     private fun startGeneration() {

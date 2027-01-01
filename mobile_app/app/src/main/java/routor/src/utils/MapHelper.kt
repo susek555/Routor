@@ -538,4 +538,43 @@ object MapHelper {
     fun clearPlannedRoute(mapView: MapView) {
         displayPlannedRoute(mapView, emptyList())
     }
+
+    fun getPickerMapView(
+        context: Context,
+        onPointSelected: (LatLng) -> Unit
+    ): MapView {
+        val mapView = getMapView(
+            context = context,
+            hasUserLocation = false
+        )
+
+        mapView.getMapAsync { map ->
+            map.addOnMapClickListener { latLng ->
+                displayStartPoint(mapView, latLng, moveCamera = false)
+                onPointSelected(latLng)
+                true
+            }
+        }
+
+        return mapView
+    }
+
+    fun displayStartPoint(
+        mapView: MapView,
+        point: LatLng,
+        moveCamera: Boolean = false
+    ) {
+        mapView.getMapAsync { map ->
+            map.getStyle { style ->
+                val startSource = style.getSourceAs<GeoJsonSource>(START_SOURCE_ID) ?: return@getStyle
+                val geoJsonPoint = Point.fromLngLat(point.longitude, point.latitude)
+                startSource.setGeoJson(Feature.fromGeometry(geoJsonPoint))
+            }
+
+            if (moveCamera) {
+                val zoom = if (map.cameraPosition.zoom < 12.0) 14.0 else map.cameraPosition.zoom
+                map.animateCamera(CameraUpdateFactory.newLatLngZoom(point, zoom), 600)
+            }
+        }
+    }
 }
