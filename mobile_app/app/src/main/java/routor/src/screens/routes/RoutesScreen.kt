@@ -19,6 +19,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -32,7 +33,8 @@ fun RoutesScreen(
     displayRouteDetailsScreen: (Long) -> Unit,
     viewModel: RoutesViewModel
 ) {
-    val routesList by viewModel.routes.collectAsStateWithLifecycle(initialValue = emptyList())
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val routesCount = (uiState as? RoutesUiState.Success)?.routes?.size ?: 0
 
     Scaffold(
         topBar = {
@@ -46,13 +48,13 @@ fun RoutesScreen(
                             text = "Saved Routes",
                             fontWeight = FontWeight.Bold
                         )
-                        if (routesList.isNotEmpty()) {
+                        if (routesCount > 0) {
                             Surface(
                                 shape = CircleShape,
                                 color = MaterialTheme.colorScheme.secondaryContainer
                             ) {
                                 Text(
-                                    text = "${routesList.size}",
+                                    text = "$routesCount",
                                     style = MaterialTheme.typography.labelMedium,
                                     color = MaterialTheme.colorScheme.onSecondaryContainer,
                                     modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
@@ -64,28 +66,49 @@ fun RoutesScreen(
             )
         }
     ) { innerPadding ->
-        if (routesList.isEmpty()) {
-            EmptyRoutesPlaceholder(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(innerPadding)
-            )
-        } else {
-            LazyColumn(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(innerPadding),
-                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                items(
-                    items = routesList,
-                    key = { it.id }
-                ) { route ->
-                    RouteHistoryCard(
-                        route = route,
-                        onClick = { displayRouteDetailsScreen(route.id) }
+        when (val state = uiState) {
+            RoutesUiState.Loading -> {
+                RoutesLoadingPlaceholder(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(innerPadding)
+                )
+            }
+
+            is RoutesUiState.Error -> {
+                RoutesErrorPlaceholder(
+                    message = state.message,
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(innerPadding)
+                )
+            }
+
+            is RoutesUiState.Success -> {
+                if (state.routes.isEmpty()) {
+                    EmptyRoutesPlaceholder(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(innerPadding)
                     )
+                } else {
+                    LazyColumn(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(innerPadding),
+                        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        items(
+                            items = state.routes,
+                            key = { it.id }
+                        ) { route ->
+                            RouteHistoryCard(
+                                route = route,
+                                onClick = { displayRouteDetailsScreen(route.id) }
+                            )
+                        }
+                    }
                 }
             }
         }
@@ -249,6 +272,45 @@ private fun RouteStatColumn(
 }
 
 @Composable
+private fun RoutesLoadingPlaceholder(
+    modifier: Modifier = Modifier
+) {
+    Box(
+        modifier = modifier.padding(32.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        CircularProgressIndicator()
+    }
+}
+
+@Composable
+private fun RoutesErrorPlaceholder(
+    message: String?,
+    modifier: Modifier = Modifier
+) {
+    Column(
+        modifier = modifier.padding(32.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
+    ) {
+        Text(
+            text = "Couldn't load routes",
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.SemiBold
+        )
+        if (!message.isNullOrBlank()) {
+            Spacer(modifier = Modifier.height(6.dp))
+            Text(
+                text = message,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center
+            )
+        }
+    }
+}
+
+@Composable
 private fun EmptyRoutesPlaceholder(
     modifier: Modifier = Modifier
 ) {
@@ -274,7 +336,7 @@ private fun EmptyRoutesPlaceholder(
             text = "Start a ride on the main map or generate a custom loop to see your history here.",
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = androidx.compose.ui.text.style.TextAlign.Center
+            textAlign = TextAlign.Center
         )
     }
 }
