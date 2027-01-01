@@ -15,7 +15,7 @@ import routor.src.data.token.SessionManager
 
 object HttpClientFactory {
     // TODO move it to config file
-    const val BASE_HOST = "orders-evolution-sensitive-tracking.trycloudflare.com"
+    const val BASE_HOST = "penalty-sold-feet-beauty.trycloudflare.com"
     const val BASE_HTTPS_URL = "https://$BASE_HOST/"
     const val BASE_WS_URL = "wss://$BASE_HOST/"
 

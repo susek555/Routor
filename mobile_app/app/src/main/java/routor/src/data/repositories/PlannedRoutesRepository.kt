@@ -25,7 +25,16 @@ class PlannedRoutesRepository @Inject constructor(
     }
 
     suspend fun rateRoute(ratingId: String, rating: Int) {
-        routeApi.rateRoute(ratingId, RateRoutePayload(rating))
+        val cleanId = ratingId
+            .trim()
+            .removePrefix("%22")
+            .removeSuffix("%22")
+            .removeSurrounding("\"")
+            .removeSurrounding("'")
+            .trim()
+        // idk why but it has to be this way
+
+        routeApi.rateRoute(cleanId, RateRoutePayload(rating))
     }
 
     suspend fun editRouteRating(id: Long, rating: Int): PlannedRoute? {

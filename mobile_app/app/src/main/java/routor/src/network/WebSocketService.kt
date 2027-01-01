@@ -52,7 +52,7 @@ class WebSocketService(
         } catch (_: ClosedReceiveChannelException) {
             println("[WS-Kotlin] Channel closed normally by server")
         } catch (e: Exception) {
-            println("[WS-Kotlin] Error or Disconnect: ${e.localizedMessage}")
+            println("[WS-Kotlin] Error or Disconnect: ${e.stackTraceToString()}")
             throw e
         }
     }

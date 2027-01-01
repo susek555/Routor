@@ -48,6 +48,11 @@ internal fun HttpClientConfig<*>.installResponseValidator(
     HttpResponseValidator {
         validateResponse { response: HttpResponse ->
             val path = response.call.request.url.encodedPath
+
+            if (response.status == HttpStatusCode.SwitchingProtocols) {
+                return@validateResponse
+            }
+
             if (response.status == HttpStatusCode.Unauthorized && !isPublicAuthRequest(path)) {
                 sessionManager.onLoggedOut()
             }

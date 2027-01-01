@@ -20,6 +20,7 @@ import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import org.maplibre.android.geometry.LatLng
 import routor.src.data.repositories.PlannedRoutesRepository
 import routor.src.data.repositories.PointRepository
@@ -161,14 +162,19 @@ class RouteDetailsViewModel @Inject constructor(
             is RouteDetailsEvent.EditRouteRating -> {
                 val planned = currentSuccessState?.plannedRoute ?: return
                 viewModelScope.launch {
-                    runCatching {
-                        plannedRoutesRepository.editRouteRating(planned.id, event.rating)
-                    }.onSuccess {
-                        _ratingRevision.value++
-                    }.onFailure { error ->
-                        if (error is CancellationException) throw error
-                        println("Failed to update rating for plannedRouteId=${planned.id}: $error")
+                    val result = runCatching {
+                        withContext(Dispatchers.IO) {
+                            plannedRoutesRepository.editRouteRating(planned.id, event.rating)
+                        }
                     }
+                    result
+                        .onSuccess {
+                            _ratingRevision.value++
+                        }
+                        .onFailure { error ->
+                            if (error is CancellationException) throw error
+                            println("Failed to update rating for plannedRouteId=${planned.id}: $error")
+                        }
                     _isRouteDialogOpen.value = false
                 }
             }

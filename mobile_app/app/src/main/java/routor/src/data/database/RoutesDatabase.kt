@@ -11,7 +11,7 @@ import routor.src.data.types.Route
 
 @Database(
     entities = [Route::class, Point::class, PlannedRoute::class],
-    version = 4
+    version = 5
 )
 @TypeConverters(
     LocalDateConverter::class,
