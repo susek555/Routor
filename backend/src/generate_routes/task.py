@@ -184,6 +184,7 @@ def generate_route_task(self, payload_dict: dict) -> None:
                 device_token=payload.fcm_token,
                 title="Routes are ready!",
                 body=f"Generated {len(calculated_variants)} alternative training proposals.",
+                task_id=task_id,
             )
 
         logger.info(f"Route task {task_id} completed. Generated {len(calculated_variants)} routes.")

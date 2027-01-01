@@ -185,6 +185,7 @@ class TestGenerateRouteTaskExecutionFlow:
             device_token=sample_payload_dict["fcm_token"],
             title="Routes are ready!",
             body="Generated 5 alternative training proposals.",
+            task_id=task_id,
         )
 
         published_states = [
@@ -263,6 +264,7 @@ class TestGenerateRouteTaskExecutionFlow:
             device_token=sample_payload_dict["fcm_token"],
             title="Routes are ready!",
             body="Generated 2 alternative training proposals.",
+            task_id="partial-success-task",
         )
 
 
