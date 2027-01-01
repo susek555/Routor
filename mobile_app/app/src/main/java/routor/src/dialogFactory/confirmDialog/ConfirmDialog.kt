@@ -21,6 +21,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 
 @Composable
@@ -98,23 +99,35 @@ private fun RatingBar(
     onRatingSelected: (Int) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    Row(
+    Column(
         modifier = modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.Center,
-        verticalAlignment = Alignment.CenterVertically
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(4.dp)
     ) {
-        for (star in 1..5) {
-            val isSelected = rating != null && star <= rating
-            IconButton(onClick = { onRatingSelected(star) }) {
-                Icon(
-                    imageVector = Icons.Filled.Star,
-                    contentDescription = "Rating $star of 5",
-                    tint = if (isSelected) {
-                        MaterialTheme.colorScheme.primary
-                    } else {
-                        MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.25f)
-                    }
-                )
+        Text(
+            text = if (rating != null) "Rating ($rating/5)" else "Rating",
+            style = MaterialTheme.typography.labelMedium,
+            fontWeight = FontWeight.SemiBold,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.Center,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            for (star in 1..5) {
+                val isSelected = rating != null && star <= rating
+                IconButton(onClick = { onRatingSelected(star) }) {
+                    Icon(
+                        imageVector = Icons.Filled.Star,
+                        contentDescription = "Rating $star of 5",
+                        tint = if (isSelected) {
+                            MaterialTheme.colorScheme.primary
+                        } else {
+                            MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.25f)
+                        }
+                    )
+                }
             }
         }
     }

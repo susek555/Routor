@@ -261,29 +261,51 @@ private fun RouteRatingRow(
     rating: Int?,
     onEditClick: () -> Unit
 ) {
+    val editButtonSize = 32.dp
+    val editSpacing = 6.dp
+
     Row(
+        modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.Center
     ) {
-        for (star in 1..5) {
-            val isFilled = rating != null && star <= rating
-            Icon(
-                imageVector = Icons.Filled.Star,
-                contentDescription = null,
-                modifier = Modifier.size(20.dp),
-                tint = if (isFilled) {
-                    MaterialTheme.colorScheme.primary
-                } else {
-                    MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.25f)
-                }
+        Spacer(modifier = Modifier.width(editButtonSize + editSpacing))
+
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(2.dp)
+        ) {
+            Text(
+                text = if (rating != null) "Rating ($rating/5)" else "Rating",
+                style = MaterialTheme.typography.labelMedium,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.Center
+            ) {
+                for (star in 1..5) {
+                    val isFilled = rating != null && star <= rating
+                    Icon(
+                        imageVector = Icons.Filled.Star,
+                        contentDescription = "Rating $star of 5",
+                        modifier = Modifier.size(20.dp),
+                        tint = if (isFilled) {
+                            MaterialTheme.colorScheme.primary
+                        } else {
+                            MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.25f)
+                        }
+                    )
+                }
+            }
         }
 
-        Spacer(modifier = Modifier.width(6.dp))
+        Spacer(modifier = Modifier.width(editSpacing))
 
         IconButton(
             onClick = onEditClick,
-            modifier = Modifier.size(32.dp)
+            modifier = Modifier.size(editButtonSize)
         ) {
             Icon(
                 imageVector = Icons.Default.Edit,
