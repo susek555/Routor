@@ -5,10 +5,12 @@ import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import android.graphics.BitmapFactory
 import androidx.core.app.NotificationCompat
 import com.google.firebase.messaging.FirebaseMessagingService
 import com.google.firebase.messaging.RemoteMessage
 import routor.MainActivity
+import routor.R
 
 class MyFirebaseMessagingService : FirebaseMessagingService() {
 
@@ -32,8 +34,8 @@ class MyFirebaseMessagingService : FirebaseMessagingService() {
         )
 
         val notificationBuilder = NotificationCompat.Builder(this, channelId)
-            //TODO ikonka
-            .setSmallIcon(android.R.drawable.ic_dialog_info)
+            .setSmallIcon(R.drawable.ic_routor_notifications)
+            .setLargeIcon(BitmapFactory.decodeResource(resources, R.mipmap.routor_icon))
             .setContentTitle(title)
             .setContentText(body)
             .setAutoCancel(true)

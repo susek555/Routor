@@ -1,14 +1,15 @@
-package routor.src.notifications;
+package routor.src.notifications
 
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.content.Context
+import android.graphics.BitmapFactory
 import androidx.core.app.NotificationCompat
 import dagger.hilt.android.qualifiers.ApplicationContext
 import routor.R
 import routor.src.data.types.RouteStats
-import javax.inject.Inject;
-import javax.inject.Singleton;
+import javax.inject.Inject
+import javax.inject.Singleton
 
 @Singleton
 class RouteFollowerNotificator @Inject constructor(
@@ -23,8 +24,8 @@ class RouteFollowerNotificator @Inject constructor(
     private val notificationBuilder = NotificationCompat.Builder(appContext, CHANNEL_ID)
         .setContentTitle("Tracking route...")
         .setContentText("Stats: null")
-        // TODO ikonka
-        .setSmallIcon(R.drawable.ic_launcher_background)
+        .setSmallIcon(R.drawable.ic_routor_notifications)
+        .setLargeIcon(BitmapFactory.decodeResource(appContext.resources, R.mipmap.routor_icon))
         .setOngoing(true)
         .setPriority(NotificationCompat.PRIORITY_HIGH)
         .setOnlyAlertOnce(true)

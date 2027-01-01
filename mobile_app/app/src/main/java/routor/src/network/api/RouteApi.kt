@@ -27,7 +27,7 @@ interface RouteApi {
         @Path("route_id") routeId: String
     ): String
 
-    @PUT("routes/rate/{rating_id")
+    @PUT("routes/rate/{rating_id}")
     suspend fun rateRoute(
         @Path("rating_id") ratingId: String,
         @Body payload: RateRoutePayload
