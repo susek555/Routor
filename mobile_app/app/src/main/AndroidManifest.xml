@@ -25,7 +25,7 @@
             android:foregroundServiceType="location"
             />
         <service
-            android:name=".src.notifications.MyFirebaseMessagingService"
+            android:name="routor.src.notifications.MyFirebaseMessagingService"
             android:exported="false">
             <intent-filter>
                 <action android:name="com.google.firebase.MESSAGING_EVENT" />
@@ -34,6 +34,7 @@
         <activity
             android:name="routor.MainActivity"
             android:exported="true"
+            android:launchMode="singleTop"
             android:theme="@style/Theme.Routor">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />

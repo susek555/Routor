@@ -9,6 +9,8 @@ import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -42,6 +44,7 @@ class GenerationsViewModel @Inject constructor(
 
     private var generationJob: Job? = null
     private var activeTaskId: String? = null
+    private var isStartingTask: Boolean = false
 
     init {
         viewModelScope.launch {
@@ -58,12 +61,14 @@ class GenerationsViewModel @Inject constructor(
         }
 
         viewModelScope.launch {
-            generationsInfoHolder.taskId.collect { savedTaskId ->
-                val normalizedId = savedTaskId?.takeIf { it.isNotBlank() }
-                if (normalizedId != null && normalizedId != activeTaskId) {
-                    resumeTaskGeneration(normalizedId)
+            generationsInfoHolder.taskId
+                .map { it?.takeIf { id -> id.isNotBlank() } }
+                .distinctUntilChanged()
+                .collect { savedTaskId ->
+                    if (savedTaskId != null && !isStartingTask && savedTaskId != activeTaskId) {
+                        resumeTaskGeneration(savedTaskId)
+                    }
                 }
-            }
         }
     }
 
@@ -103,27 +108,29 @@ class GenerationsViewModel @Inject constructor(
         val distanceMeters = distanceKm * 1000f
 
         generationJob?.cancel()
+        isStartingTask = true
         generationJob = viewModelScope.launch {
             _uiState.update {
                 it.copy(phase = GenerationsPhase.Generating(steps = initialGenerationSteps()))
             }
 
             try {
-                // 1. POST
                 val taskId = generationsRepository.startRouteGeneration(
                     center = center,
                     targetDistanceMeters = distanceMeters,
                 )
                 activeTaskId = taskId
                 generationsInfoHolder.setTaskId(taskId)
+                isStartingTask = false
 
-                // 2. WS + downloading results
                 observeTaskPipeline(taskId)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
                 clearSavedTaskId()
                 _uiState.setError(e.localizedMessage ?: "Unknown error")
+            } finally {
+                isStartingTask = false
             }
         }
     }
@@ -230,23 +237,30 @@ class GenerationsViewModel @Inject constructor(
         val chosen = currentPhase.currentVariant ?: return
 
         viewModelScope.launch {
-            val ratingUUID = plannedRoutesRepository.pickRoute(chosen.id)
-            clearSavedTaskId()
+            try {
+                val ratingUUID = plannedRoutesRepository.pickRoute(chosen.id)
+                clearSavedTaskId()
 
-            activeRideHolder.setFollowedRoute(
-                FollowedRoute(
-                    distanceMeters = chosen.distanceMeters,
-                    points = chosen.points,
-                    ratingUUID = ratingUUID
-                ),
-            )
+                activeRideHolder.setFollowedRoute(
+                    FollowedRoute(
+                        distanceMeters = chosen.distanceMeters,
+                        points = chosen.points,
+                        ratingUUID = ratingUUID
+                    ),
+                )
 
-            _effects.send(GenerationsEffect.NavigateToMain)
+                _effects.send(GenerationsEffect.NavigateToMain)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                _uiState.setError(e.localizedMessage ?: "Failed to confirm route")
+            }
         }
     }
 
     private fun resetToForm() {
         generationJob?.cancel()
+        isStartingTask = false
         clearSavedTaskId()
         _uiState.update { it.copy(phase = GenerationsPhase.Configuring) }
     }
