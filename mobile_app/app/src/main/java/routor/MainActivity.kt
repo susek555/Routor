@@ -76,8 +76,6 @@ class MainActivity : ComponentActivity() {
             val binder = service as LocationService.LocationBinder
             locationService = binder.getService()
             isLocationServiceBound = true
-
-            Toast.makeText(this@MainActivity, "Service is running", Toast.LENGTH_SHORT).show()
         }
 
         override fun onServiceDisconnected(className: ComponentName?) {
@@ -100,18 +98,6 @@ class MainActivity : ComponentActivity() {
     }
 
     // PERMISSIONS RESPONSIBILITY
-
-    private fun hasLocationPermission(): Boolean {
-        val fineGranted = ContextCompat.checkSelfPermission(
-            this,
-            Manifest.permission.ACCESS_FINE_LOCATION
-        ) == PackageManager.PERMISSION_GRANTED
-        val coarseGranted = ContextCompat.checkSelfPermission(
-            this,
-            Manifest.permission.ACCESS_COARSE_LOCATION
-        ) == PackageManager.PERMISSION_GRANTED
-        return fineGranted || coarseGranted
-    }
 
     private fun requiredPermissions(): Array<String> = buildList {
         add(Manifest.permission.ACCESS_COARSE_LOCATION)

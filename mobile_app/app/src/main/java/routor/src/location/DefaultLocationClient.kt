@@ -34,17 +34,6 @@ class DefaultLocationClient(
                 )
     }
 
-    private fun checkPermissions(): Boolean {
-        return (ActivityCompat.checkSelfPermission(
-                context,
-                Manifest.permission.ACCESS_FINE_LOCATION
-            ) == PackageManager.PERMISSION_GRANTED && ActivityCompat.checkSelfPermission(
-                context,
-                Manifest.permission.ACCESS_COARSE_LOCATION
-            ) == PackageManager.PERMISSION_GRANTED
-        )
-    }
-
     @SuppressLint("MissingPermission")
     override fun getLocationUpdates(interval: Long): Flow<Location> {
         return callbackFlow {
@@ -82,11 +71,9 @@ class DefaultLocationClient(
         }
     }
 
-    //TODO fix permissions checking
-
     @SuppressLint("MissingPermission")
     override fun getFreshLocation(onLocation: (Location?) -> Unit) {
-        if (!checkPermissions()) {
+        if (!context.hasLocationPermission()) {
             onLocation(null)
             return
         }

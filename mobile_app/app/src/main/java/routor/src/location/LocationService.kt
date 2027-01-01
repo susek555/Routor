@@ -74,17 +74,13 @@ class LocationService: Service() {
                 notificator.update(currentStats, duration)
             }
         }
-
-//        Toast.makeText(this, "Location updates started (inside service)", Toast.LENGTH_SHORT).show()
     }
 
     private fun stop() {
         serviceScope.cancel()
         stopForeground(STOP_FOREGROUND_REMOVE)
         stopSelf()
-
-//        Toast.makeText(this, "Location updates stopped (inside service)", Toast.LENGTH_SHORT).show()
-    }
+   }
 
     private fun getSingleLocation() {
         serviceScope.launch {
