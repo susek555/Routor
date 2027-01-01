@@ -181,7 +181,7 @@ def generate_route_task(self, payload_dict: dict) -> None:
         # --- 7. PUSH NOTIFICATION (FIREBASE) ---
         if payload.fcm_token:
             send_push_notification(
-                fcm_token=payload.fcm_token,
+                device_token=payload.fcm_token,
                 title="Routes are ready!",
                 body=f"Generated {len(calculated_variants)} alternative training proposals.",
             )

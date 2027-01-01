@@ -505,7 +505,7 @@ class TestRateRouteEndpoint:
 
             assert response.status_code == status.HTTP_204_NO_CONTENT
             mock_rate.assert_awaited_once_with(
-                rating_id=str(rating_id),
+                rating_id=rating_id,
                 rating_value=5,
                 db=mock_db_session,
             )

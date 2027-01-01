@@ -67,7 +67,7 @@ async def pick_route_variant(
 )
 async def rate_route(
     db: DbSession,
-    rating_id: uuid.UUID | str,
+    rating_id: uuid.UUID,
     rating: int = Body(..., ge=1, le=5, embed=True),
 ) -> None:
     """Creates initial sequence number and rating, or updates an existing rating."""

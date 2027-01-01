@@ -182,7 +182,7 @@ class TestGenerateRouteTaskExecutionFlow:
         assert variants[0].geojson["coordinates"] == [[21.0123, 52.2298], [21.02, 52.23]]
 
         mock_send_push.assert_called_once_with(
-            fcm_token=sample_payload_dict["fcm_token"],
+            device_token=sample_payload_dict["fcm_token"],
             title="Routes are ready!",
             body="Generated 5 alternative training proposals.",
         )
@@ -260,7 +260,7 @@ class TestGenerateRouteTaskExecutionFlow:
         assert [v.preferences_score for v in variants] == [pytest.approx(0.6), pytest.approx(0.4)]
         assert all(v.personal_model_used is False for v in variants)
         mock_send_push.assert_called_once_with(
-            fcm_token=sample_payload_dict["fcm_token"],
+            device_token=sample_payload_dict["fcm_token"],
             title="Routes are ready!",
             body="Generated 2 alternative training proposals.",
         )
